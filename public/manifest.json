@@ -20,7 +20,7 @@
     {
       "name": "Pitch a documentary",
       "short_name": "Pitch",
-      "url": "/#creator",
+      "url": "/#journalist",
       "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ],

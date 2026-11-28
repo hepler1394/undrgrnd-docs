@@ -1,4 +1,4 @@
-const CACHE_NAME = 'undrgrnd-docs-v5';
+const CACHE_NAME = 'undrgrnd-docs-v6';
 const SHELL_ASSETS = [
     '/',
     '/index.html',
@@ -6,7 +6,7 @@ const SHELL_ASSETS = [
     '/favicon.svg',
     '/icon-192.png',
     '/icon-512.png',
-    '/og-v2.jpg'
+    '/og-v3.jpg'
 ];
 
 // Install: Cache core application shell
@@ -35,6 +35,13 @@ self.addEventListener('activate', (event) => {
 // cache-first for other same-origin assets.
 self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
+    // Only this site's own files are ever cached, so leave everything else to
+    // the browser. Every film used to be piped through here on its way from
+    // Bunny, Blob or archive.org, which gained nothing and put a second hop in
+    // front of each range request the player makes.
+    if (new URL(event.request.url).origin !== self.location.origin) return;
+    // A byte-range answer is partial and cannot go in the cache (the hero clips).
+    if (event.request.headers.has('range')) return;
 
     const isDocument = event.request.mode === 'navigate' ||
         event.request.destination === 'document' ||
