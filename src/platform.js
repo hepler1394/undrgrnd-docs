@@ -46,6 +46,12 @@ window.platformUser = null;
 window.platformIsAdmin = false;
 window.platformConfigured = configured;
 
+// Settles the first time the sign-in service says who, if anyone, is signed
+// in. A film link opened cold waits on this before deciding whether to show
+// the sign-in dialog, so a signed-in viewer is not asked to sign in again.
+let settleAuthReady = () => {};
+window.platformAuthReady = new Promise((resolve) => { settleAuthReady = resolve; });
+
 function byId(id) {
   return document.getElementById(id);
 }
@@ -174,7 +180,9 @@ window.checkPlatformAuthForPlayback = function checkPlatformAuthForPlayback(docu
   if (documentary?.freeToWatch) return true;
   if (currentUser) return true;
   window.pendingDocumentaryId = documentary?.id;
-  window.openAuthModal('Create a free account or sign in to watch.');
+  window.openAuthModal(documentary?.title
+    ? `Create a free account or sign in to watch ${documentary.title}.`
+    : 'Create a free account or sign in to watch.');
   return false;
 };
 
@@ -206,6 +214,8 @@ function updateAccountUi() {
   }
   const creatorEmail = byId('creator-email');
   if (creatorEmail && currentUser?.email) creatorEmail.value = currentUser.email;
+  const profileAccount = byId('profile-account');
+  if (profileAccount) profileAccount.textContent = currentUser?.email ? `Signed in as ${currentUser.email}` : '';
 }
 
 async function token() {
@@ -305,6 +315,9 @@ function mergePublishedContent(snapshot) {
       runtime: record.runtime || '—',
       genre: record.genre || 'Documentary',
       license: record.rights || 'Licensed by creator',
+      // Lets a release published from the admin desk show up under "Latest
+      // additions" and move the catalog's "last addition" date.
+      added: record.createdAt?.toDate?.().toISOString().slice(0, 10) || '',
     });
   }
   if (typeof window.renderRows === 'function') window.renderRows();
@@ -762,6 +775,7 @@ async function initializeFirebasePlatform() {
     isAdmin = Boolean(user?.emailVerified && user.email?.toLowerCase() === adminEmail);
     window.platformUser = user;
     window.platformIsAdmin = isAdmin;
+    settleAuthReady();
     updateAccountUi();
     if (user) {
       await saveViewerProfile(user).catch(() => {});
@@ -782,9 +796,11 @@ authModal();
 updateAccountUi();
 if (!configured) {
   document.documentElement.dataset.firebase = 'missing';
+  settleAuthReady();
   window.platformReady = Promise.resolve({ configured: false });
 } else {
   window.platformReady = initializeFirebasePlatform().catch((error) => {
+    settleAuthReady();
     document.documentElement.dataset.firebase = 'error';
     showToast('Account services could not start. Refresh and try again.', 'error');
     console.error('Firebase initialization failed.', error);

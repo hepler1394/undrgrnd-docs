@@ -17,14 +17,14 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://undrgrnddocs.com/">
   <meta property="og:site_name" content="UNDRGRND Docs">
-  <meta property="og:image" content="https://undrgrnddocs.com/og-v2.jpg">
+  <meta property="og:image" content="https://undrgrnddocs.com/og-v3.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="UNDRGRND Docs — Independent stories. Direct audience.">
+  <meta property="og:image:alt" content="UNDRGRND Docs. Documentary film, old and new, over frames from four films in the catalog.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="UNDRGRND Docs — Documentary Film, Old and New">
   <meta name="twitter:description" content="Preserving documentary film, old and new. A century of archival reels alongside independent work being made right now.">
-  <meta name="twitter:image" content="https://undrgrnddocs.com/og-v2.jpg">
+  <meta name="twitter:image" content="https://undrgrnddocs.com/og-v3.jpg">
 
   <link rel="manifest" href="/manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -171,7 +171,7 @@
       padding: 12px 16px; display: flex; gap: 14px;
       align-items: center; cursor: pointer;
       transition: background 0.15s;
-      border-bottom: 1px solid var(--border);
+      border: 0; border-bottom: 1px solid var(--border);
       width: 100%; color: var(--text-main); text-align: left;
       background: transparent; font: inherit;
     }
@@ -186,12 +186,17 @@
     .search-result-creator { display: block; font-size: 0.75rem; color: var(--text-sub); }
     .search-empty { padding: 24px 16px; text-align: center; color: var(--text-dim); font-size: 0.85rem; }
 
-    /* Mobile hamburger */
-    .hamburger {
-      display: none; background: none; border: none;
-      color: var(--text-main); cursor: pointer; padding: 4px;
+    /* Icon buttons in the navbar share one 40px hit area: big enough for a
+       thumb, which the 32px hamburger and 36px profile button were not. */
+    .nav-icon-btn {
+      width: 40px; height: 40px; flex: none; padding: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: none; border: none; border-radius: 50%;
+      color: var(--text-main); cursor: pointer;
     }
-    .hamburger svg { width: 24px; height: 24px; fill: currentColor; }
+    .nav-icon-btn svg { width: 22px; height: 22px; fill: currentColor; }
+    .hamburger, .search-toggle { display: none; }
+    .hamburger svg { width: 24px; height: 24px; }
 
     /* ─── Views ─── */
     #main-view { display: block; }
@@ -320,17 +325,22 @@
     }
     .skip-link:focus { top: 16px; outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    /* Hero indicators */
+    /* Hero indicators. The dot is drawn by ::before so the button around it
+       can be a real tap target; the 8px dots on their own were not. */
     .hero-indicators {
-      position: absolute; bottom: 40px; right: var(--pad);
-      display: flex; gap: 8px; z-index: 10;
+      position: absolute; bottom: 24px; right: calc(var(--pad) - 10px);
+      display: flex; z-index: 10;
     }
     .hero-dot {
-      width: 8px; height: 8px; border-radius: 50%;
-      background: rgba(255,255,255,0.3); cursor: pointer;
-      transition: all 0.3s; border: none;
+      height: 40px; padding: 0 6px; background: none; border: none;
+      display: flex; align-items: center; cursor: pointer;
     }
-    .hero-dot.active { background: var(--text-main); width: 24px; border-radius: 4px; }
+    .hero-dot::before {
+      content: ''; width: 8px; height: 8px; border-radius: 4px;
+      background: rgba(255,255,255,0.3);
+      transition: width 0.3s, background 0.3s;
+    }
+    .hero-dot.active::before { background: var(--text-main); width: 24px; }
 
     /* Hero sound button */
     .hero-sound-btn { border: 1px solid rgba(255,255,255,0.35); }
@@ -344,14 +354,22 @@
     /* ─── Genre Filter Bar ─── */
     .filter-bar {
       display: flex; gap: 10px; padding: 0 var(--pad);
-      margin-bottom: 36px; overflow-x: auto;
+      margin-bottom: 14px; overflow-x: auto;
       scrollbar-width: none;
     }
     .filter-bar::-webkit-scrollbar { display: none; }
+    /* With a genre picked the hero is hidden, and the chips would otherwise
+       sit at the very top of the page underneath the fixed navbar. */
+    #main-view.is-filtered { padding-top: 100px; }
+    .catalog-line {
+      padding: 0 var(--pad); margin-bottom: 34px;
+      color: var(--text-sub); font-size: 0.82rem; line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+    }
     .filter-chip {
       flex-shrink: 0; background: var(--bg-elevated);
       border: 1px solid var(--border); color: var(--text-sub);
-      padding: 8px 18px; border-radius: 20px;
+      padding: 0 18px; min-height: 40px; border-radius: 20px;
       font-size: 0.82rem; font-weight: 500; font-family: inherit;
       cursor: pointer; transition: all 0.2s;
       white-space: nowrap;
@@ -388,7 +406,14 @@
       font-size: 1.3rem; font-weight: 600;
       letter-spacing: 0;
     }
-    .row-arrows { display: flex; gap: 6px; }
+    /* Heading, then the years it covers and how many films: both computed. */
+    .row-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 14px; min-width: 0; }
+    .row-meta {
+      color: var(--text-sub); font-size: 0.8rem;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .row-arrows { display: flex; gap: 6px; flex: none; }
+    .row-arrows[hidden] { display: none; }
     .row-arrow {
       width: 32px; height: 32px; border-radius: 50%;
       background: rgba(255,255,255,0.06);
@@ -405,6 +430,15 @@
       scroll-behavior: smooth; scroll-snap-type: x proximity;
     }
     .row-scroll::-webkit-scrollbar { display: none; }
+    /* A single genre is a list to read through, not a strip to scroll, on any
+       screen wide enough to hold more than one card per line. */
+    @media (min-width: 641px) {
+      .row-scroll.is-grid {
+        display: grid; overflow: visible;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      }
+      .row-scroll.is-grid .card { width: auto; }
+    }
 
     /* ─── Cards ─── */
     /* Cards sit on the page rather than being painted onto it: a hairline edge
@@ -448,18 +482,30 @@
     .card:hover .card-overlay { 
       background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, transparent 50%); 
     }
+    /* Two lines at most, so a long title cannot push the genre tag out of the
+       top of the card. */
     .card-title {
       font-weight: 600; font-size: 0.95rem;
       margin-bottom: 4px; line-height: 1.3;
       text-shadow: 1px 1px 3px rgba(0,0,0,0.9);
+      display: -webkit-box; -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
     }
+    /* One line, always. The maker's name gives way with an ellipsis; the year
+       and runtime never wrap and are never cut off. */
     .card-meta-line {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 0.72rem; color: var(--text-sub);
+      display: flex; align-items: baseline; gap: 8px; min-width: 0;
+      font-size: 0.75rem; color: #b4b4b4;
       text-shadow: 1px 1px 3px rgba(0,0,0,0.9);
     }
+    .card-creator { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .card-facts { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .card-facts::before { content: '\00b7'; margin-right: 8px; }
+    /* A poster that failed to load leaves a plain panel with the text on it,
+       not a broken-image icon. */
+    .card.no-poster img { visibility: hidden; }
     .card-genre-tag {
-      font-size: 0.62rem; font-weight: 600;
+      font-size: 0.68rem; font-weight: 600;
       text-shadow: 1px 1px 3px rgba(0,0,0,0.9);
       text-transform: uppercase; letter-spacing: 0.5px;
       color: var(--accent); margin-bottom: 6px;
@@ -531,35 +577,71 @@
       box-shadow: 0 16px 48px rgba(0,0,0,0.5);
     }
     .video-container video {
-      width: 100%; height: 100%; display: block;
+      width: 100%; height: 100%; display: block; object-fit: contain;
     }
-    .video-controls {
-      position: absolute; bottom: 0; left: 0; width: 100%;
-      padding: 40px 20px 16px;
-      background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, transparent 100%);
-      display: flex; flex-direction: column; gap: 12px;
-      opacity: 0; transition: opacity 0.3s;
-    }
-    .video-container:hover .video-controls,
-    .video-container.paused .video-controls { opacity: 1; }
-    /* Big center play overlay */
+    .video-container:fullscreen { border-radius: 0; aspect-ratio: auto; }
+
+    /* Stacking, bottom to top: the picture, the big play button, the loading
+       note, the control bar, the error panel. The play button used to sit
+       above the control bar and covered it completely, so every click on the
+       scrubber, volume or fullscreen landed on it and only toggled play. */
     .big-play-overlay {
-      position: absolute; inset: 0;
+      position: absolute; inset: 0; z-index: 1;
       display: flex; align-items: center; justify-content: center;
-      cursor: pointer; z-index: 2;
+      cursor: pointer;
       opacity: 0; transition: opacity 0.3s;
       border: 0; width: 100%; background: transparent; color: inherit;
+      /* While the film plays the button is invisible, so it must not take
+         taps either: they belong to the picture underneath. */
+      pointer-events: none;
     }
-    .video-container.paused .big-play-overlay { opacity: 1; }
+    .video-container.paused .big-play-overlay { opacity: 1; pointer-events: auto; }
+    .video-container.loading .big-play-overlay { opacity: 0; pointer-events: none; }
     .big-play-circle {
       width: 72px; height: 72px; border-radius: 50%;
-      background: rgba(255,255,255,0.15);
-      backdrop-filter: blur(10px);
+      background: rgba(0,0,0,0.5);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35);
       display: flex; align-items: center; justify-content: center;
       transition: transform 0.2s, background 0.2s;
     }
     .big-play-circle svg { width: 32px; height: 32px; fill: #fff; margin-left: 4px; }
-    .big-play-circle:hover { transform: scale(1.1); background: rgba(255,255,255,0.25); }
+    .big-play-overlay:hover .big-play-circle { transform: scale(1.06); background: rgba(0,0,0,0.65); }
+
+    .player-loading {
+      position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      background: rgba(0,0,0,0.45);
+      color: var(--text-main); font-size: 0.85rem; font-weight: 500;
+    }
+    .player-loading[hidden] { display: none; }
+    .player-spinner {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.22); border-top-color: var(--accent);
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    /* Reduced motion zeroes the animation; the words still say what is happening. */
+    @media (prefers-reduced-motion: reduce) { .player-spinner { display: none; } }
+
+    .video-controls {
+      position: absolute; bottom: 0; left: 0; width: 100%; z-index: 3;
+      padding: 28px 20px 12px;
+      background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, transparent 100%);
+      display: flex; flex-direction: column; gap: 4px;
+      opacity: 0; transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    /* Shown while paused, while a control inside has focus, and for a few
+       seconds after a tap (.controls-visible, set by the player script). */
+    .video-container.paused .video-controls,
+    .video-container.controls-visible .video-controls,
+    .video-controls:focus-within { opacity: 1; pointer-events: auto; }
+    /* Hover only where there is a real pointer. On a touch screen :hover
+       sticks after a tap and would pin the bar over the picture. */
+    @media (hover: hover) {
+      .video-container:hover .video-controls { opacity: 1; pointer-events: auto; }
+    }
+
     #yt-player {
       position: absolute; inset: 0; width: 100%; height: 100%;
       border: 0; background: #000;
@@ -569,63 +651,74 @@
     /* The site's own controls sit on top; YouTube's chrome is disabled, but a
        stray click should not open youtube.com in place of playing the film. */
     .yt-click-shield {
-      position: absolute; inset: 0; z-index: 2; cursor: pointer;
+      position: absolute; inset: 0; z-index: 1; cursor: pointer;
+      border: 0; padding: 0; background: transparent; width: 100%;
     }
     .yt-click-shield[hidden] { display: none; }
+
     .player-error {
       position: absolute; inset: 0; z-index: 4;
       display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 14px;
-      padding: 24px; text-align: center;
-      background: rgba(0,0,0,0.86);
+      align-items: center; justify-content: center; gap: 10px;
+      padding: 16px 20px; text-align: center;
+      background: rgba(0,0,0,0.9);
     }
     .player-error[hidden] { display: none; }
+    /* Nothing to control while the panel is up, so the bar does not ghost through it. */
+    .video-container.has-error .video-controls,
+    .video-container.has-error .big-play-overlay { display: none; }
     .player-error-title { font-size: 1.05rem; font-weight: 600; color: var(--text-main); }
-    .player-error-body { font-size: 0.9rem; color: var(--text-sub); max-width: 34ch; line-height: 1.5; }
+    .player-error-body { font-size: 0.9rem; color: var(--text-sub); max-width: 38ch; line-height: 1.45; }
+    .player-error-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }
+    .player-error-actions .btn { padding: 10px 18px; font-size: 0.88rem; }
+
+    /* The bar itself is a generous strip to aim at; the line drawn inside it
+       stays thin. It was 4px tall and mouse-only, which no finger could use. */
     .progress-bar {
-      width: 100%; height: 6px;
-      background: rgba(255,255,255,0.15);
-      cursor: pointer; border-radius: 2px;
-      position: relative;
-      /* Rests at two thirds height and scales up under the pointer. Scaling
-         avoids the reflow that animating height caused on every hover. */
-      transform: scaleY(0.667); transform-origin: center;
-      transition: transform 0.15s ease-out;
+      width: 100%; height: 22px;
+      display: flex; align-items: center;
+      cursor: pointer; touch-action: none;
     }
-    .progress-bar:hover { transform: scaleY(1); }
+    .progress-bar:focus-visible { outline-offset: -2px; }
+    .progress-track {
+      width: 100%; height: 4px;
+      background: rgba(255,255,255,0.22); border-radius: 2px;
+      transition: height 0.12s ease-out;
+    }
+    .progress-bar:hover .progress-track,
+    .progress-bar.scrubbing .progress-track { height: 6px; }
     .progress-filled {
       height: 100%; background: var(--accent);
       width: 0%; border-radius: 2px; position: relative;
     }
     .progress-filled::after {
       content: ''; position: absolute;
-      right: -5px; top: 50%; transform: translateY(-50%);
+      right: -6px; top: 50%; transform: translateY(-50%);
       width: 12px; height: 12px;
       background: var(--accent); border-radius: 50%;
-      opacity: 0; transition: opacity 0.15s;
-      box-shadow: 0 0 6px rgba(229,160,13,0.5);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.6);
     }
-    .video-container:hover .progress-filled::after { opacity: 1; }
     .controls-main {
       display: flex; justify-content: space-between; align-items: center;
     }
     .controls-left, .controls-right {
-      display: flex; align-items: center; gap: 20px;
+      display: flex; align-items: center; gap: 12px;
     }
     .control-btn {
       background: transparent; border: none;
       color: var(--text-main); cursor: pointer;
       display: flex; align-items: center; justify-content: center;
-      padding: 4px; transition: color 0.2s;
+      width: 40px; height: 40px; padding: 0; transition: color 0.2s;
     }
+    .control-btn[hidden] { display: none; }
     .control-btn svg { width: 22px; height: 22px; fill: currentColor; }
     .control-btn:hover { color: var(--accent); }
-    .volume-container { display: flex; align-items: center; gap: 8px; }
+    .volume-container { display: flex; align-items: center; gap: 4px; }
     .volume-slider {
       width: 70px; cursor: pointer; accent-color: var(--accent);
       height: 3px;
     }
-    .time-display { font-size: 0.8rem; font-variant-numeric: tabular-nums; color: rgba(255,255,255,0.7); }
+    .time-display { font-size: 0.8rem; font-variant-numeric: tabular-nums; color: rgba(255,255,255,0.8); white-space: nowrap; }
 
     .detail-info {
       display: grid; grid-template-columns: 2.5fr 1fr;
@@ -748,17 +841,21 @@
         position: absolute; top: 100%; left: 0; right: 0;
         background: rgba(13,13,13,0.98);
         backdrop-filter: blur(20px);
-        padding: 20px var(--pad);
-        gap: 16px; border-bottom: 1px solid var(--border);
+        padding: 8px var(--pad) 12px;
+        gap: 0; border-bottom: 1px solid var(--border);
       }
-      .hamburger { display: block; }
+      /* Full-width rows a thumb can hit, instead of three lines of text. */
+      .nav-links.open a { padding: 13px 0; font-size: 1rem; }
+      .nav-links.open a.active::after { display: none; }
+      .nav-links.open a.active { color: var(--accent); }
+      .nav-right { gap: 8px; }
+      .hamburger { display: flex; }
       .search-wrap { width: 160px; }
       .search-wrap.expanded { width: 200px; }
 
       .hero { padding-bottom: 80px; }
-      .hero-indicators { bottom: 24px; }
 
-      .card { width: 240px; }
+      .card { width: 260px; }
       .row-arrows { display: none; }
 
       .detail-info { grid-template-columns: 1fr; gap: 24px; }
@@ -766,16 +863,41 @@
     }
 
     @media (max-width: 480px) {
+      /* No room for the field in the bar: the search button drops it in
+         underneath, full width, with a solid ground so it reads over the hero. */
+      .search-toggle { display: flex; }
       .search-wrap { display: none; }
-      .card { width: 200px; }
+      nav.search-open .search-wrap {
+        display: block; position: absolute; top: 100%;
+        left: var(--pad); right: var(--pad); width: auto;
+      }
+      nav.search-open .search-input {
+        background: var(--bg-surface); border-color: var(--accent);
+        font-size: 1rem; padding: 12px 16px 12px 40px; border-radius: 8px;
+      }
+      nav.search-open { background: rgba(13,13,13,0.96); }
+      .search-result-item { padding: 10px 12px; }
+
+      /* One whole card and the edge of the next, so the row reads as a row
+         and the poster is big enough to see. 200px cards showed neither. */
+      .card { width: min(76vw, 300px); }
+      .row { margin-bottom: 36px; }
       .hero-actions .btn { padding: 11px 20px; font-size: 0.85rem; }
       /* When the row wraps, the auto margin strands the sound button
          right-aligned on its own line. */
       .hero-sound-btn { margin-left: 0 !important; }
       .footer-grid { grid-template-columns: 1fr; }
-      .video-controls { padding: 20px 12px 12px; }
-      .controls-left, .controls-right { gap: 12px; }
+      .video-controls { padding: 18px 8px 6px; }
+      .controls-left, .controls-right { gap: 2px; }
+      .control-btn { width: 44px; height: 44px; }
+      .progress-bar { height: 28px; padding: 0 6px; }
       .volume-container { display: none; }
+      .player-error { gap: 6px; padding: 10px 14px; }
+      .player-error-title { font-size: 0.95rem; }
+      .player-error-body { font-size: 0.8rem; }
+      .player-error-actions .btn { padding: 9px 14px; font-size: 0.82rem; }
+      .big-play-circle { width: 60px; height: 60px; }
+      .detail-meta { flex-wrap: wrap; gap: 6px 14px; }
     }
     /* ─── Creator, About & Profile Views ─── */
     .page-container {
@@ -800,12 +922,16 @@
       max-width: 700px;
     }
     /* About */
+    /* Capped at a readable measure: at full container width these lines ran
+       past 120 characters on a desktop. */
     .manifesto p {
       font-size: 1.1rem;
       line-height: 1.8;
       color: var(--text-main);
       margin-bottom: 24px;
+      max-width: 68ch;
     }
+    .manifesto .legal-list { max-width: 68ch; }
     .manifesto h2 {
       font-size: 1.5rem;
       font-weight: 700;
@@ -864,19 +990,22 @@
     /* Profile Grid */
     .watchlist-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 24px;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
     }
-    .empty-state { padding: 40px 0; color: var(--text-dim); }
+    /* Cards are a fixed width for the scrolling rows; in a grid they fill the cell. */
+    .watchlist-grid .card { width: auto; }
+    .empty-state { grid-column: 1 / -1; padding: 8px 0 24px; color: var(--text-sub); line-height: 1.6; }
+    .empty-state p { margin-bottom: 20px; max-width: 46ch; }
+    .account-line {
+      margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      color: var(--text-sub); font-size: 0.9rem;
+    }
     /* Profile Icon */
-    .profile-btn {
-      background: none; border: none; cursor: pointer;
-      color: var(--text-main); display: flex; align-items: center; justify-content: center;
-      width: 36px; height: 36px; border-radius: 50%;
-      background: var(--bg-elevated); transition: all 0.2s;
-    }
+    .profile-btn { background: var(--bg-elevated); transition: background 0.2s, color 0.2s; }
     .profile-btn:hover { background: var(--bg-surface); color: var(--accent); }
-    .profile-btn svg { width: 18px; height: 18px; fill: currentColor; }
+    .profile-btn svg { width: 18px; height: 18px; }
     /* Analytics Dashboard */
     .dashboard-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 30px; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
     .dashboard-header h2 { font-size: 2rem; font-weight: 800; }
@@ -915,23 +1044,31 @@
     .account-button { border: 1px solid var(--border); background: transparent; color: var(--text-main); border-radius: 999px; padding: 9px 15px; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .account-button:hover, .account-button.signed-in { border-color: var(--accent); color: var(--accent); }
     .eyebrow { color: var(--accent); font-size: .76rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
-    .journalist-hero { min-height: 520px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(310px, .75fr); gap: 44px; align-items: center; padding: 70px 0 50px; }
-    .journalist-hero h1 { font-size: clamp(3rem, 7vw, 6.7rem); line-height: .92; letter-spacing: -.06em; text-transform: uppercase; margin: 14px 0 24px; }
-    .journalist-hero p { color: var(--text-sub); font-size: 1.08rem; line-height: 1.72; max-width: 720px; }
-    .journalist-proof { background: linear-gradient(145deg, rgba(229,160,13,.14), rgba(255,255,255,.02)); border: 1px solid rgba(229,160,13,.35); border-radius: 18px; padding: 30px; }
-    .journalist-proof h2 { margin: 8px 0 18px; font-size: 1.55rem; }
-    .proof-row { display: flex; gap: 14px; align-items: flex-start; padding: 15px 0; border-top: 1px solid var(--border); }
-    .proof-number { color: var(--accent); font-weight: 900; min-width: 34px; }
-    .proof-row p { font-size: .9rem; margin: 0; }
-    .creator-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 24px 0 70px; }
-    .creator-principle { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
-    .creator-principle h3 { margin: 0 0 12px; }
-    .creator-principle p { color: var(--text-sub); line-height: 1.6; margin: 0; font-size: .93rem; }
-    .creator-model { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 0 0 70px; }
-    .model-card { background: #101010; border: 1px solid var(--border); border-radius: 14px; padding: 28px; }
-    .model-card strong { color: var(--accent); font-size: 2.4rem; display: block; margin-bottom: 10px; }
+    /* This page was built later than the rest and brought its own vocabulary:
+       an uppercase grotesque headline big enough to run into the panel beside
+       it at desktop widths, 12 to 18px radii, numbered rows and three matching
+       cards. It now uses the site's: the didone for display type, one radius. */
+    .journalist-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .75fr); gap: 44px; align-items: center; padding: 40px 0 60px; }
+    .journalist-hero h1 {
+      font-family: var(--font-display); font-optical-sizing: auto; font-weight: 700;
+      font-size: clamp(2.5rem, 5.4vw, 4.4rem); line-height: 1.02; letter-spacing: -0.015em;
+      text-wrap: balance; margin: 14px 0 24px;
+    }
+    .journalist-hero p { color: var(--text-sub); font-size: 1.08rem; line-height: 1.72; max-width: 60ch; }
+    .journalist-proof { background: rgba(229,160,13,.06); border: 1px solid rgba(229,160,13,.28); border-radius: var(--radius); padding: 28px; }
+    .journalist-proof h2 { margin: 8px 0 18px; font-size: 1.45rem; line-height: 1.2; }
+    .proof-row { padding: 14px 0; border-top: 1px solid var(--border); }
+    .proof-row p { font-size: .92rem; line-height: 1.55; margin: 0; }
+    /* Three terms as a ruled list, name beside meaning, rather than three cards. */
+    .creator-compact { margin: 18px 0 64px; border-top: 1px solid var(--border); }
+    .creator-principle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 8px 32px; padding: 20px 0; border-bottom: 1px solid var(--border); }
+    .creator-principle dt { font-weight: 600; font-size: 1.02rem; }
+    .creator-principle dd { color: var(--text-sub); line-height: 1.6; font-size: .95rem; max-width: 62ch; }
+    .creator-model { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 18px 0 64px; }
+    .model-card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px; }
+    .model-card strong { font-family: var(--font-display); font-optical-sizing: auto; color: var(--accent); font-size: 2.2rem; line-height: 1.1; display: block; margin-bottom: 10px; }
     .model-card p { color: var(--text-sub); line-height: 1.65; margin: 0; }
-    .creator-application { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 16px; padding: clamp(24px, 5vw, 50px); margin-bottom: 70px; }
+    .creator-application { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); padding: clamp(24px, 5vw, 50px); margin-bottom: 20px; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
     .form-grid .form-group.full { grid-column: 1 / -1; }
     .form-help { color: var(--text-sub); font-size: .8rem; line-height: 1.5; }
@@ -990,11 +1127,13 @@
     .modal-reason { color: var(--text-sub); margin: 0 0 22px; }
     .auth-error { color: #f28b82; font-size: .88rem; margin-bottom: 16px; }
     .auth-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    /* .btn is an inline-flex row, so stretched across a grid cell its label
+       sat hard left beside a centred "Create account". */
+    .auth-actions .btn { justify-content: center; }
     .modal-cancel { width: 100%; margin-top: 18px; }
     .journalist-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
     .creator-heading { font-size: clamp(2rem,4vw,3.5rem); margin: 10px 0 8px; }
     .creator-status { margin-bottom: 28px; }
-    .creator-disclaimer { margin-top: 16px; }
     .admin-card-spaced { margin-bottom: 20px; }
     .legal-list { margin: 0 0 20px 22px; }
     .legal-list li { margin-bottom: 10px; color: var(--text-sub); }
@@ -1006,7 +1145,6 @@
 
     @media (max-width: 980px) {
       .journalist-hero, .creator-model, .admin-work-grid { grid-template-columns: 1fr; }
-      .creator-grid { grid-template-columns: 1fr; }
       .admin-stats { grid-template-columns: repeat(2,1fr); }
       .lead-row { grid-template-columns: 48px 1fr auto; }
       .lead-row .lead-email { grid-column: 2 / -1; }
@@ -1016,8 +1154,8 @@
       .account-button { display: none; }
       .form-grid, .readiness-grid { grid-template-columns: 1fr; }
       .form-grid .form-group.full { grid-column: auto; }
-      .journalist-hero { padding-top: 35px; }
-      .journalist-hero h1 { font-size: clamp(2.25rem, 12vw, 3rem); letter-spacing: -.045em; }
+      .journalist-hero { padding-top: 10px; }
+      .creator-principle { grid-template-columns: 1fr; }
       .admin-stats { grid-template-columns: 1fr 1fr; }
       .admin-list-row { grid-template-columns: 60px 1fr; }
       .admin-row-actions { grid-column: 1 / -1; }
@@ -1042,16 +1180,19 @@
     <div class="nav-right">
       <div class="search-wrap" id="search-wrap">
         <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-        <label class="sr-only" for="search-input">Search documentaries</label>
-        <input class="search-input" id="search-input" type="search" placeholder="Search docs..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results">
+        <label class="sr-only" for="search-input">Search films</label>
+        <input class="search-input" id="search-input" type="search" placeholder="Search films" autocomplete="off" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results">
         <!-- [html-validate-disable-next prefer-native-element] -->
-        <div class="search-results" id="search-results" role="listbox" aria-label="Documentary search results"></div>
+        <div class="search-results" id="search-results" role="listbox" aria-label="Film search results"></div>
       </div>
+      <button class="nav-icon-btn search-toggle" id="search-toggle" type="button" aria-label="Search films" aria-expanded="false" aria-controls="search-wrap" onclick="toggleMobileSearch()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      </button>
       <button class="account-button" id="auth-nav-button" type="button" onclick="platformUser ? showView('profile') : openAuthModal('Sign in to continue')">Sign in</button>
-      <button class="profile-btn" type="button" onclick="platformUser ? showView('profile') : openAuthModal('Sign in to view your profile'); return false;" title="Profile" aria-label="Open your profile">
+      <button class="nav-icon-btn profile-btn" type="button" onclick="platformUser ? showView('profile') : openAuthModal('Sign in to see the films you have started.'); return false;" aria-label="Your account">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
       </button>
-      <button class="hamburger" id="hamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links" onclick="toggleMobileNav()">
+      <button class="nav-icon-btn hamburger" id="hamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links" onclick="toggleMobileNav()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
       </button>
     </div>
@@ -1065,20 +1206,20 @@
       <div class="hero-overlay"></div>
 
       <div class="hero-content" id="hero-content">
-        <div class="hero-genre" id="hero-genre">True Crime Documentary</div>
+        <div class="hero-genre" id="hero-genre">True Crime</div>
         <h1 class="hero-title" id="hero-title">The Sick Mind of EDP445</h1>
         <p class="hero-desc" id="hero-desc">Mike Clum examines the rise, public collapse and aftermath of internet personality EDP445 through interviews, reporting and firsthand documentation.</p>
         <div class="hero-actions">
           <button class="btn btn-primary" id="hero-watch-btn" type="button">
-            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
             Watch Now
           </button>
           <button class="btn btn-secondary" id="hero-info-btn" type="button">
-            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
             More Info
           </button>
           <button class="btn btn-secondary hero-sound-btn" id="hero-mute-btn" type="button" onclick="toggleHeroMute()" aria-pressed="false">
-            <svg id="mute-icon" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+            <svg id="mute-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
             <span id="mute-label">Tap for sound</span>
           </button>
         </div>
@@ -1090,100 +1231,79 @@
     <!-- Genre Filter -->
     <div class="filter-bar" id="filter-bar"></div>
 
+    <!-- Film count, year range and last addition: written by renderCatalogFacts() from the catalog itself -->
+    <p class="catalog-line" id="catalog-line"></p>
+
     <!-- Content Rows (populated by JS) -->
     <div id="content-rows"></div>
-
-    <!-- Footer -->
-    <footer>
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <div class="logo">UNDRGRND</div>
-          <p>Preserving documentary film, old and new. A century of archival reels alongside independent work being made right now. No algorithm deciding which survives.</p>
-        </div>
-        <div class="footer-col">
-          <h3>Platform</h3>
-          <a href="#browse" onclick="showView('main'); return false;">Browse</a>
-          <a href="#profile" onclick="showView('profile'); return false;">Profile</a>
-          <a href="#journalist" onclick="showView('creator'); return false;">Are you a journalist?</a>
-        </div>
-        <div class="footer-col">
-          <h3>Company</h3>
-          <a href="#about" onclick="showView('about'); return false;">About Us</a>
-          <a href="mailto:hello@undrgrnddocs.com?subject=Press%20inquiry">Press</a>
-          <a href="mailto:hello@undrgrnddocs.com">Contact</a>
-        </div>
-        <div class="footer-col">
-          <h3>Legal</h3>
-          <a href="#legal" onclick="showView('legal'); return false;">Terms</a>
-          <a href="#legal" onclick="showView('legal'); return false;">Privacy</a>
-          <a href="#legal" onclick="showView('legal'); return false;">Content Policy</a>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <span>&copy; 2026 UNDRGRND Docs. Independent documentary streaming.</span>
-        <span>Built for creators, by creators.</span>
-      </div>
-    </footer>
   </main>
 
   <!-- Detail / Watch View -->
   <section id="detail-view" aria-label="Now watching">
     <div class="detail-container">
       <button class="back-btn" type="button" onclick="showMainView()">
-        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
         Back
       </button>
 
       <div class="video-container paused" id="video-container">
-        <video id="main-player" controlslist="nodownload" disablepictureinpicture oncontextmenu="return false;" preload="metadata">
-          <source id="main-source" src="" type="video/mp4">
-        </video>
+        <!-- No <source> child here on purpose: the player script adds one per
+             film and removes it afterwards. An empty <source> left in place
+             raises an error event whenever the element is cleared, and that
+             was being read as a dead stream. -->
+        <video id="main-player" controlslist="nodownload" disablepictureinpicture oncontextmenu="return false;" preload="metadata"></video>
 
-        <!-- YouTube-sourced entries render here instead of the <video> above.
+        <!-- The YouTube fallback renders here instead of the <video> above.
              YouTube's own chrome is switched off and the site's controls drive
-             it through the IFrame API, so both kinds of entry look and behave
-             the same to a viewer. -->
+             it through the IFrame API, so it looks and behaves the same. -->
         <div id="yt-player" hidden></div>
-        <button class="yt-click-shield" id="yt-click-shield" type="button" hidden onclick="togglePlay()" aria-label="Play or pause documentary"></button>
+        <button class="yt-click-shield" id="yt-click-shield" type="button" hidden aria-label="Play or pause"></button>
 
-        <div class="player-error" id="player-error" role="alert" hidden>
-          <p class="player-error-title">This film won't stream right now.</p>
-          <p class="player-error-body">The archive copy is unavailable. Try again shortly, or pick another title.</p>
-          <button class="btn btn-secondary" type="button" onclick="retryPlayback()">Try again</button>
-          <a id="player-error-source" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>Watch at the source</a>
-        </div>
-
-        <button class="big-play-overlay" type="button" onclick="togglePlay()" aria-label="Play documentary">
+        <button class="big-play-overlay" id="big-play" type="button" aria-label="Play">
           <span class="big-play-circle">
-            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
           </span>
         </button>
 
+        <div class="player-loading" id="player-loading" role="status" hidden>
+          <span class="player-spinner" aria-hidden="true"></span>
+          <span>Loading film</span>
+        </div>
+
         <div class="video-controls">
-          <div class="progress-bar" id="progress-bar">
-            <div class="progress-filled" id="progress-filled"></div>
+          <div class="progress-bar" id="progress-bar" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-track"><div class="progress-filled" id="progress-filled"></div></div>
           </div>
           <div class="controls-main">
             <div class="controls-left">
-              <button class="control-btn" id="play-pause-btn" type="button" title="Play/Pause (Space)" aria-label="Play or pause">
-                <svg id="play-icon-svg" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <button class="control-btn" id="play-pause-btn" type="button" title="Play or pause (Space)" aria-label="Play">
+                <svg id="play-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
               </button>
               <div class="volume-container">
                 <button class="control-btn" id="mute-btn" type="button" title="Mute (m)" aria-label="Mute or unmute">
-                  <svg id="volume-icon-svg" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                  <svg id="volume-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
                 </button>
                 <input type="range" class="volume-slider" id="volume-slider" min="0" max="1" step="0.05" value="1" aria-label="Volume">
               </div>
               <div class="time-display" id="time-display">0:00 / 0:00</div>
             </div>
             <div class="controls-right">
-              <button class="control-btn" id="cc-btn" type="button" title="Subtitles (c)" aria-label="Toggle subtitles">
-                <svg viewBox="0 0 24 24"><path d="M19 4H5c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 7H9.5v-.5h-2v3h2V13H11v1.5c0 .28-.22.5-.5.5h-3c-.28 0-.5-.22-.5-.5v-4c0-.28.22-.5.5-.5h3c.28 0 .5.22.5.5V11zm7 0h-1.5v-.5h-2v3h2V13H18v1.5c0 .28-.22.5-.5.5h-3c-.28 0-.5-.22-.5-.5v-4c0-.28.22-.5.5-.5h3c.28 0 .5.22.5.5V11z"/></svg>
+              <button class="control-btn" id="cc-btn" type="button" title="Subtitles (c)" aria-label="Subtitles" aria-pressed="false" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4H5c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 7H9.5v-.5h-2v3h2V13H11v1.5c0 .28-.22.5-.5.5h-3c-.28 0-.5-.22-.5-.5v-4c0-.28.22-.5.5-.5h3c.28 0 .5.22.5.5V11zm7 0h-1.5v-.5h-2v3h2V13H18v1.5c0 .28-.22.5-.5.5h-3c-.28 0-.5-.22-.5-.5v-4c0-.28.22-.5.5-.5h3c.28 0 .5.22.5.5V11z"/></svg>
               </button>
-              <button class="control-btn" id="fullscreen-btn" type="button" title="Fullscreen (f)" aria-label="Toggle fullscreen">
-                <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+              <button class="control-btn" id="fullscreen-btn" type="button" title="Fullscreen (f)" aria-label="Fullscreen">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
               </button>
             </div>
+          </div>
+        </div>
+
+        <div class="player-error" id="player-error" role="alert" hidden>
+          <p class="player-error-title">This film is not loading.</p>
+          <p class="player-error-body">Every copy we hold failed to answer. That is usually a short outage at the host.</p>
+          <div class="player-error-actions">
+            <button class="btn btn-secondary" type="button" onclick="retryPlayback()">Try again</button>
+            <a id="player-error-source" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>Open the original</a>
           </div>
         </div>
       </div>
@@ -1192,30 +1312,30 @@
         <div>
           <h1 class="detail-title" id="detail-title">Title</h1>
           <div class="detail-meta">
-            <span id="detail-year">2026</span>
-            <span id="detail-runtime">45m</span>
-            <span class="accent-tag" id="detail-genre">Documentary</span>
+            <span id="detail-year"></span>
+            <span id="detail-runtime"></span>
+            <span class="accent-tag" id="detail-genre"></span>
           </div>
-          <p class="detail-desc" id="detail-desc">Description</p>
+          <p class="detail-desc" id="detail-desc"></p>
           <p class="source-credit" id="source-credit" hidden></p>
         </div>
         <div class="detail-sidebar">
           <div class="detail-creator-card">
-            <div class="creator-label">Directed By</div>
-            <div class="creator-name" id="detail-creator">Creator</div>
+            <div class="creator-label" id="detail-role">Directed by</div>
+            <div class="creator-name" id="detail-creator"></div>
           </div>
           <div class="detail-stats">
             <div class="stat-row">
               <span class="stat-label">Quality</span>
               <span class="stat-value" id="detail-quality">&mdash;</span>
             </div>
-            <div class="stat-row">
+            <div class="stat-row" id="detail-subtitles-row" hidden>
               <span class="stat-label">Subtitles</span>
-              <span class="stat-value" id="detail-subtitles">None</span>
+              <span class="stat-value" id="detail-subtitles"></span>
             </div>
-            <div class="stat-row">
+            <div class="stat-row" id="detail-license-row" hidden>
               <span class="stat-label">License</span>
-              <span class="stat-value" id="detail-license">Public Domain</span>
+              <span class="stat-value" id="detail-license"></span>
             </div>
           </div>
         </div>
@@ -1245,18 +1365,18 @@
         <aside class="journalist-proof">
           <div class="eyebrow">Who this is for</div>
           <h2>The next essential reporter may still be under 100,000 subscribers.</h2>
-          <div class="proof-row"><span class="proof-number">01</span><p>Original field reporting, interviews, investigations and feature documentaries.</p></div>
-          <div class="proof-row"><span class="proof-number">02</span><p>Creators who can document their ownership, permissions and source material.</p></div>
-          <div class="proof-row"><span class="proof-number">03</span><p>Editorial independence without promises of censorship-proof or guaranteed income.</p></div>
+          <div class="proof-row"><p>Original field reporting, interviews, investigations and feature documentaries.</p></div>
+          <div class="proof-row"><p>Creators who can document their ownership, permissions and source material.</p></div>
+          <div class="proof-row"><p>Editorial independence without promises of censorship-proof or guaranteed income.</p></div>
         </aside>
       </div>
 
       <div class="eyebrow">The creator compact</div>
-      <div class="creator-grid">
-        <article class="creator-principle"><h3>You keep ownership</h3><p>Every release starts with a written license describing exactly what UNDRGRND may stream, for how long, and where. Your underlying copyright stays yours.</p></article>
-        <article class="creator-principle"><h3>Terms before upload</h3><p>No surprise exclusivity. A first-window release is optional and must be agreed in writing before a finished film is published.</p></article>
-        <article class="creator-principle"><h3>Transparent reporting</h3><p>Creators receive the view-time and revenue information used for calculations. Illustrative numbers are always labeled as examples.</p></article>
-      </div>
+      <dl class="creator-compact">
+        <div class="creator-principle"><dt>You keep ownership</dt><dd>Every release starts with a written license describing exactly what UNDRGRND may stream, for how long, and where. Your underlying copyright stays yours.</dd></div>
+        <div class="creator-principle"><dt>Terms before upload</dt><dd>No surprise exclusivity. A first-window release is optional and must be agreed in writing before a finished film is published.</dd></div>
+        <div class="creator-principle"><dt>Transparent reporting</dt><dd>Creators receive the view-time and revenue information used for calculations. Illustrative numbers are always labeled as examples.</dd></div>
+      </dl>
 
       <div class="eyebrow">Proposed launch economics</div>
       <div class="creator-model">
@@ -1280,7 +1400,6 @@
           </div>
           <button class="btn btn-primary" type="submit">Send application</button>
         </form>
-        <p class="form-help creator-disclaimer">Nick Shirley and Andrew Callaghan are examples of the field-reporting scale many creators aspire to; they are not affiliated with or endorsed by UNDRGRND. This program is focused on discovering strong smaller channels earlier.</p>
       </div>
     </div>
   </section>
@@ -1433,61 +1552,130 @@ independent field reporting documentary</textarea></div></div>
     </div>
   </section>
 
-  <!-- User Profile / Watchlist -->
-<section id="profile-view" style="display: none;" aria-label="Your profile">
+  <!-- Signed-in viewer: films in progress, and the way out -->
+  <section id="profile-view" style="display: none;" aria-label="Your account">
     <div class="page-container">
-      <h1 class="page-title">Your Watchlist</h1>
-      <p class="page-desc">Pick up right where you left off.</p>
+      <h1 class="page-title">Continue watching</h1>
+      <p class="page-desc">Films you have started on this device pick up where you left off.</p>
 
       <div class="watchlist-grid" id="watchlist-grid">
         <!-- Rendered via JS -->
       </div>
+
+      <div class="account-line">
+        <span id="profile-account"></span>
+        <button class="btn-outline" type="button" onclick="handleLogout()">Sign out</button>
+      </div>
     </div>
   </section>
 
+  <!-- Footer: outside <main> so every view has it, not only the browse page -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">UNDRGRND</div>
+        <p>Preserving documentary film, old and new. A century of archival reels alongside independent work being made right now. No algorithm deciding which survives.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Watch</h3>
+        <a href="#browse" onclick="showView('main'); return false;">Browse</a>
+        <a href="#profile" onclick="showView('profile'); return false;">Continue watching</a>
+        <a href="#journalist" onclick="showView('creator'); return false;">Are you a journalist?</a>
+      </div>
+      <div class="footer-col">
+        <h3>About</h3>
+        <a href="#about" onclick="showView('about'); return false;">Why this exists</a>
+        <a href="mailto:hello@undrgrnddocs.com?subject=Press%20inquiry">Press</a>
+        <a href="mailto:hello@undrgrnddocs.com">Contact</a>
+      </div>
+      <div class="footer-col">
+        <h3>Legal</h3>
+        <a href="#legal" onclick="showView('legal'); return false;">Terms</a>
+        <a href="#legal" onclick="showView('legal'); return false;">Privacy</a>
+        <a href="#legal" onclick="showView('legal'); return false;">Content Policy</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span id="footer-year"></span> UNDRGRND Docs. Independent documentary streaming.</span>
+      <!-- Written from the catalog by renderCatalogFacts() -->
+      <span id="footer-catalog"></span>
+    </div>
+  </footer>
+
   <script>
     // ─── Documentary Data ───
+    // One record per film. Fields:
+    //   title        the film's own title. `aka` holds other names it is known
+    //                by, including the house titles this site used until
+    //                2026-11, so search still finds them.
+    //   creator      who made it, checked against the film's own credits.
+    //   role         label for `creator` when "Directed by" would be wrong.
+    //   video        an .mp4, or an .m3u8 playlist for Bunny Stream entries.
+    //   fallbackVideo  a second public copy; the player swaps to it if the
+    //                first host fails. Do not strip these to tidy the list.
+    //   durationSec  measured from the file. The runtime label, the catalog
+    //                totals and resume-before-load are all derived from it.
+    //   added        the date the film entered the catalog (from git history).
+    //                "Recently added" and the catalog line are derived from it.
+    //   license      set only where the status is certain. The detail page
+    //                shows no license line at all for a film without one,
+    //                rather than guess.
+    //   sourceChannel / sourceUrl  credit and link to the copy this came from.
+    //                Films streamed from archive.org get theirs derived from
+    //                the video URL when these are absent.
+    // Posters are frames pulled from the films themselves and served from
+    // public/assets: the cards are 16:9, so a frame fits where a portrait
+    // poster would be cropped, and it avoids hotlinking a third party.
     const docs = [
       {
-        id: 1, title: 'Before the Fall',
-        creator: 'Miles Brothers',
-        desc: 'Iconic 1906 silent documentary shot from a cable car on Market Street, San Francisco, just days before the earthquake. A haunting window into a city about to change forever.',
+        id: 1, title: 'A Trip Down Market Street',
+        aka: ['Before the Fall'],
+        creator: 'Miles Brothers', role: 'Filmed by',
+        desc: 'Shot from the front of a cable car rolling down Market Street in San Francisco, days before the 1906 earthquake and fire destroyed most of what it shows. The negative left for New York by train the day before the quake, which is the only reason it survives.',
         video: 'https://vz-c0995941-cab.b-cdn.net/6ae085d9-4286-493b-8b04-094d437c5976/playlist.m3u8',
         fallbackVideo: 'https://archive.org/download/TripDown1905/TripDown1905_512kb.mp4',
         sourceChannel: 'Prelinger Archives',
         sourceUrl: 'https://archive.org/details/MarketStreet19064KScan20181016',
         poster: '/assets/before_the_fall.jpg',
-        year: '1906', runtime: '12m', genre: 'History'
+        year: '1906', durationSec: 717, genre: 'History',
+        license: 'Public domain', added: '2026-07-28'
       },
       {
-        id: 2, title: 'Concrete Utopia',
-        creator: 'New Deal Media',
-        desc: 'Landmark New Deal-era documentary contrasting chaotic urban congestion with planned communities. With a score by Aaron Copland, this film challenges our assumptions about how cities should be built.',
+        id: 2, title: 'The City',
+        aka: ['Concrete Utopia'],
+        creator: 'Ralph Steiner & Willard Van Dyke',
+        desc: 'Made for the American Institute of Planners to show at the 1939 New York World\'s Fair, from a treatment by Lewis Mumford, with a score by Aaron Copland. It sets the smoke and gridlock of the industrial city against the planned green town its makers wanted built instead.',
         video: 'https://archive.org/download/gov.fdr.353.3.2/gov.fdr.353.3.2_512kb.mp4',
+        sourceChannel: 'FDR Presidential Library',
         poster: '/assets/concrete_utopia.jpg',
-        year: '1939', runtime: '32m', genre: 'Urban'
+        year: '1939', durationSec: 1918, genre: 'Urban',
+        license: 'Public domain', added: '2026-07-28'
       },
       {
-        id: 3, title: 'Dust & Bones',
+        id: 3, title: 'The Plow That Broke the Plains',
+        aka: ['Dust & Bones'],
         creator: 'Pare Lorentz',
-        desc: 'Investigative documentary chronicling the ecological disaster of the Dust Bowl. A devastating portrait of environmental collapse and human resilience in the American heartland.',
+        desc: 'Pare Lorentz made this for the Resettlement Administration to show how ploughing up the Great Plains ended in the Dust Bowl. Virgil Thomson wrote the score. It was the first film the US government made for commercial release.',
         video: 'https://vz-c0995941-cab.b-cdn.net/84bab940-d8e2-4d01-807a-a8a76bcc1ac2/playlist.m3u8',
         fallbackVideo: 'https://archive.org/download/youtube-fQCwhjWNcH8/fQCwhjWNcH8.mp4',
         sourceChannel: 'Internet Archive',
         sourceUrl: 'https://archive.org/details/the-plow-that-broke-the-plains-1936',
         poster: '/assets/dust_and_bones.jpg',
-        year: '1936', runtime: '29m', genre: 'Environment'
+        year: '1936', durationSec: 1720, genre: 'Environment',
+        license: 'Public domain', added: '2026-07-28'
       },
       {
-        id: 4, title: 'Shadows of War',
+        id: 4, title: 'Let There Be Light',
+        aka: ['Shadows of War'],
         creator: 'John Huston',
-        desc: 'John Huston\'s suppressed documentary following WWII soldiers receiving treatment for combat-induced PTSD. Banned by the military for decades, this raw footage reveals the true cost of war.',
+        desc: 'John Huston filmed soldiers being treated for combat trauma at an Army hospital on Long Island, unscripted and with their faces shown. The Army suppressed it, and it was not released until the 1980s.',
         video: 'https://vz-c0995941-cab.b-cdn.net/594a6ae2-c429-4c58-99b0-b9b2a63db426/playlist.m3u8',
         fallbackVideo: 'https://archive.org/download/gov.ntis.ava04168vnb1/ava04168vnb1_512kb.mp4',
         sourceChannel: 'US Army / NTIS',
         sourceUrl: 'https://archive.org/details/gov.ntis.ava04168vnb1',
         poster: '/assets/shadows_of_war.jpg',
-        year: '1946', runtime: '58m', genre: 'War'
+        year: '1946', durationSec: 3485, genre: 'War',
+        license: 'Public domain', added: '2026-07-28'
       },
       {
         id: 5, title: 'The Battle of San Pietro',
@@ -1498,7 +1686,8 @@ independent field reporting documentary</textarea></div></div>
         sourceChannel: 'US Army',
         sourceUrl: 'https://archive.org/details/battle_of_san_pietro',
         poster: '/assets/san_pietro.jpg',
-        year: '1945', runtime: '32m', genre: 'War'
+        year: '1945', durationSec: 1930, genre: 'War',
+        license: 'Public domain', added: '2026-07-28'
       },
       {
         id: 6, title: 'Nanook of the North',
@@ -1506,7 +1695,8 @@ independent field reporting documentary</textarea></div></div>
         desc: 'Widely considered the first feature-length documentary, capturing the struggles of the Inuk man Nanook and his family in the harsh Canadian Arctic.',
         video: 'https://archive.org/download/NanookOfTheNorth-HD/nanook%20of%20the%20north.mp4',
         poster: '/assets/nanook.jpg',
-        year: '1922', runtime: '1h 18m', genre: 'History'
+        year: '1922', durationSec: 4683, genre: 'History',
+        license: 'Public domain', added: '2026-07-28'
       },
       {
         id: 7, title: 'The Memphis Belle',
@@ -1517,7 +1707,8 @@ independent field reporting documentary</textarea></div></div>
         sourceChannel: 'US Army Air Forces',
         sourceUrl: 'https://archive.org/details/TheMemphisBelleAStoryofaFlyingFortress',
         poster: '/assets/memphis_belle.jpg',
-        year: '1944', runtime: '41m', genre: 'War'
+        year: '1944', durationSec: 2383, genre: 'War',
+        license: 'Public domain', added: '2026-07-28'
       },
       {
         id: 8, title: 'The River',
@@ -1525,98 +1716,112 @@ independent field reporting documentary</textarea></div></div>
         desc: 'A poetic, New Deal-era documentary highlighting the importance of the Mississippi River, the devastating floods, and the government\'s TVA dam projects to control it.',
         video: 'https://archive.org/download/TheRiver_201503/96.1%20The%20River.mp4',
         poster: '/assets/the_river.jpg',
-        year: '1938', runtime: '31m', genre: 'Environment'
+        year: '1938', durationSec: 1909, genre: 'Environment',
+        license: 'Public domain', added: '2026-07-28'
       },
       {
-        id: 9, title: 'The Paranoia Campaign',
-        creator: 'Propaganda Vault',
-        desc: 'A remaster of the infamous 1936 cult classic "Reefer Madness". Originally produced by a church group to warn parents, it became an accidental masterpiece of campy paranoia and historical fear-mongering.',
+        id: 9, title: 'Reefer Madness',
+        aka: ['The Paranoia Campaign', 'Tell Your Children'],
+        creator: 'Louis J. Gasnier',
+        desc: 'Financed by a church group in 1936 as a warning to parents, then bought by an exploitation producer, recut and retitled. It resurfaced on college campuses in the 1970s as an accidental comedy.',
         video: 'https://archive.org/download/reefer_madness1938/reefer_madness1938_512kb.mp4',
         poster: '/assets/paranoia_campaign.jpg',
-        year: '1936', runtime: '1h 6m', genre: 'History'
+        year: '1936', durationSec: 4098, genre: 'History',
+        license: 'Public domain', added: '2026-07-28'
       },
       {
-        id: 10, title: 'The Hidden Harvest',
-        creator: 'Archival Vault',
-        desc: 'In 1942, the US Government produced "Hemp for Victory" to encourage farmers to grow hemp for the war effort. The film was later denied to exist by the very government that made it, until activists recovered VHS copies in 1989.',
+        id: 10, title: 'Hemp for Victory',
+        aka: ['The Hidden Harvest'],
+        creator: 'Raymond Evans',
+        desc: 'A 1942 Department of Agriculture film urging farmers to grow hemp for wartime rope. For decades government libraries said no such film existed, until two VHS copies were donated to the Library of Congress in 1989.',
         video: 'https://archive.org/download/HempForVictory/HempForVictory-WwiiPropagandaInFavorOfCannabisusda1942.mp4',
         poster: '/assets/hidden_harvest.jpg',
-        year: '1942', runtime: '14m', genre: 'Documentary'
+        year: '1942', durationSec: 831, genre: 'Documentary',
+        license: 'Public domain', added: '2026-07-28'
       },
       {
-        id: 11, title: 'Nuclear Anxiety',
+        id: 11, title: 'Duck and Cover',
+        aka: ['Nuclear Anxiety'],
         creator: 'Anthony Rizzo',
-        desc: 'The defining propaganda film of the Cold War era. "Duck and Cover" taught millions of school children the terrifying, futile exercise of hiding under their desks during a nuclear blast.',
+        desc: 'The civil defense film that taught a generation of schoolchildren to drop under their desks when the bomb flashed. Bert the Turtle demonstrates.',
         video: 'https://vz-c0995941-cab.b-cdn.net/dbe2918e-6fa7-45a2-8620-bbf5c24bed08/playlist.m3u8',
         fallbackVideo: 'https://archive.org/download/DuckandC1951/DuckandC1951_512kb.mp4',
         sourceChannel: 'Federal Civil Defense Administration',
         sourceUrl: 'https://archive.org/details/gov.ntis.ava11109vnb1',
         poster: '/assets/nuclear_anxiety.jpg',
-        year: '1951', runtime: '9m', genre: 'Propaganda'
+        year: '1951', durationSec: 554, genre: 'Propaganda',
+        license: 'Public domain', added: '2026-07-28'
       },
       {
-        id: 12, title: 'Dead of Night',
-        creator: 'Indie Classics',
-        desc: 'Before zombies were mainstream, George A. Romero\'s 1968 masterpiece "Night of the Living Dead" defined the genre. Due to a copyright error on the title card, the film immediately fell into the public domain.',
+        id: 12, title: 'Night of the Living Dead',
+        aka: ['Dead of Night'],
+        creator: 'George A. Romero',
+        desc: 'George A. Romero\'s Pittsburgh-made horror film. The distributor dropped the copyright notice when the title was changed, so it has been in the public domain since release. It is not a documentary; it is here as the best-known film to lose its copyright by accident.',
         video: 'https://archive.org/download/Night.Of.The.Living.Dead_1080p/NightOfTheLivingDead_720p_512kb.mp4',
         poster: '/assets/dead_of_night.jpg',
-        year: '1968', runtime: '1h 36m', genre: 'Horror'
+        year: '1968', durationSec: 5753, genre: 'Horror',
+        license: 'Public domain', added: '2026-07-28'
       },
       {
         id: 13, title: 'Heralds of Resource Sharing',
-        creator: 'ARPA',
-        desc: 'An atmospheric government research documentary recording the birth of the ARPANET (the predecessor to the Internet). Filmed inside mainframe rooms years before the World Wide Web.',
+        aka: ['Computer Networks: The Heralds of Resource Sharing'],
+        creator: 'Peter Chvany',
+        desc: 'A 1972 film about the ARPANET, the network that became the internet, in which the engineers who built it explain what they think it is for. Filmed in mainframe rooms years before the World Wide Web.',
         video: 'https://archive.org/download/archive-org_cgWC9Y1tkFA/youtube_cgWC9Y1tkFA.mp4',
         poster: '/assets/heralds.jpg',
-        year: '1972', runtime: '26m', genre: 'Technology'
+        year: '1972', durationSec: 1574, genre: 'Technology',
+        added: '2026-07-28'
       },
       {
-        id: 14, title: 'Guide to Satanic Cults',
-        creator: 'Cult Crime Impact Network',
-        desc: 'A surreal artifact of the 1980s/90s "Satanic Panic." Produced as a real police training video warning officers about heavy metal album artwork and suburban cult threats.',
+        id: 14, title: 'Law Enforcement Guide to Satanic Cults',
+        aka: ['Guide to Satanic Cults'],
+        creator: 'Devin DeHaven',
+        desc: 'A 1994 video for police officers, made at the tail end of the Satanic Panic, on how to recognise occult crime. It is played entirely straight.',
         video: 'https://archive.org/download/LawEnforcementGuideToSatanicCults1994VHSOccultHilarity/Law%20Enforcement%20Guide%20To%20Satanic%20Cults%20%5B1994%5D%20%5BVHS%5D%20%5BOccult%20Hilarity%5D.mp4',
         poster: '/assets/satanic_cults.jpg',
-        year: '1994', runtime: '1h 12m', genre: 'True Crime'
+        year: '1994', durationSec: 4425, genre: 'True Crime',
+        added: '2026-07-28'
       },
       {
         id: 15, title: 'A Day Called X',
-        creator: 'Civil Defense',
-        desc: 'An eerie Cold War dramatization capturing "Operation Alert 1957"—the actual evacuation of Portland, Oregon in response to an imminent nuclear strike.',
+        aka: ['The Day Called X'],
+        creator: 'CBS Public Affairs', role: 'Produced by',
+        desc: 'CBS staged a nuclear attack warning in Portland, Oregon, and filmed the city emptying out. Glenn Ford narrates; everyone else on screen is a Portland resident doing their real job, the mayor included.',
         video: 'https://archive.org/download/ADayCalledx/DayCalledX_512kb.mp4',
         poster: '/assets/a_day_called_x.jpg',
-        year: '1957', runtime: '27m', genre: 'Propaganda'
+        year: '1957', durationSec: 1624, genre: 'Propaganda',
+        added: '2026-07-28'
       },
       {
         id: 16, title: 'Design for Dreaming',
-        creator: 'General Motors',
-        desc: 'A bizarre retro-futuristic industrial musical fantasy showcasing the "Kitchen of Tomorrow" where meals bake instantly with ultrasonic waves.',
+        creator: 'Victor Solow',
+        desc: 'General Motors\' film for its 1956 Motorama show. It is a ballet: a woman is danced through next year\'s cars and Frigidaire\'s Kitchen of the Future, with the dialogue in voiceover.',
         video: 'https://archive.org/download/2306_Design_for_Dreaming_21_26_14_00/2306_Design_for_Dreaming_21_26_14_00.mp4',
+        sourceChannel: 'Prelinger Archives',
         poster: '/assets/design_for_dreaming.jpg',
-        year: '1956', runtime: '10m', genre: 'Experimental'
+        year: '1956', durationSec: 562, genre: 'Experimental',
+        license: 'Public domain', added: '2026-07-28'
       },
-      // These three replaced Koyaanisqatsi, Baraka and Samsara, whose entries
-      // carried real directors and runtimes but served 7-37s stock clips - and
-      // unlike everything else here, those films are still in copyright. Their
-      // Urban / Environment / Documentary slots are refilled below with films
-      // that are genuinely public domain and verified to stream.
-      // Posters are frames pulled from the films themselves and served from
-      // public/assets: the cards are 16:9, so a frame fits where a portrait
-      // poster would be cropped, and it avoids hotlinking a third party.
+      // 17 to 19 replaced Koyaanisqatsi, Baraka and Samsara, whose entries
+      // carried real directors and runtimes but served 7-37s stock clips, and
+      // which are still in copyright.
       {
         id: 17, title: 'Manhatta',
         creator: 'Paul Strand & Charles Sheeler',
         desc: 'The first American avant-garde film, and the birth of the city symphony. Two photographers turned their lenses on Manhattan for a wordless portrait of steel, steam and crowds, cut to lines from Walt Whitman.',
         video: 'https://archive.org/download/silent-manhatta/Manhatta.mp4',
         poster: '/assets/manhatta.jpg',
-        year: '1921', runtime: '10m', genre: 'Urban'
+        year: '1921', durationSec: 593, genre: 'Urban',
+        license: 'Public domain', added: '2026-08-10'
       },
       {
         id: 18, title: 'Rain on the Plains',
-        creator: 'Soil Conservation Service',
+        creator: 'Soil Conservation Service', role: 'Produced by',
         desc: 'Filmed while the Dust Bowl was still blowing, this government short shows farmers fighting back with contour ploughing and shelterbelts. A record of the moment America learned that soil can be lost for good.',
         video: 'https://archive.org/download/RainOnThePlains/Rain%20on%20the%20Plains.mp4',
         poster: '/assets/rain_on_the_plains.jpg',
-        year: '1938', runtime: '8m', genre: 'Environment'
+        year: '1938', durationSec: 488, genre: 'Environment',
+        license: 'Public domain', added: '2026-08-10'
       },
       {
         id: 19, title: 'Power and the Land',
@@ -1629,70 +1834,69 @@ independent field reporting documentary</textarea></div></div>
         sourceChannel: 'US National Archives',
         sourceUrl: 'https://archive.org/details/16-p-854-r-1',
         poster: '/assets/power_and_the_land.jpg',
-        year: '1940', runtime: '38m', genre: 'Documentary'
+        year: '1940', durationSec: 2320, genre: 'Documentary',
+        license: 'Public domain', added: '2026-08-10'
       },
 
-      // ── YouTube-sourced entries ───────────────────────────────────────────
-      // These carry `youtubeId` instead of `video`. They are not hosted here:
-      // YouTube serves the bytes through its embed player, which is what its
-      // terms permit, and the detail page credits the channel and links back
-      // to the original. The site's own controls drive the embed, so a viewer
-      // gets the same player as the archive.org films.
-      // `durationSec` lets resume-position work before the embed reports it.
+      // ── Entries taken from YouTube uploads ────────────────────────────────
+      // 20 to 26 are not public domain. Each plays a copy held on Vercel
+      // Blob; `sourceUrl` is the upload it was taken from, which the detail
+      // page credits and links, and which the player falls back to as an
+      // embed if the hosted copy fails. None of them carries a `license`.
       {
         id: 20, title: 'Running for POTUS',
-        creator: 'The Tonight Show with Jay Leno',
+        creator: 'The Tonight Show with Jay Leno', role: 'Broadcast on',
         desc: 'Twenty-six years before his second term, Trump sat on Leno\'s couch and talked through a presidential run as light entertainment. The studio audience treats it as a bit.',
         video: 'https://5vuchcm1ey9qvtdq.public.blob.vercel-storage.com/videos/running-for-potus-1999.mp4',
         sourceUrl: 'https://www.youtube.com/watch?v=Q2-5Wy_CMIE',
         sourceChannel: 'Trump Fan Network',
-        durationSec: 607,
         poster: '/assets/running_for_potus.jpg',
-        year: '1999', runtime: '10m', genre: 'Political'
+        year: '1999', durationSec: 607, genre: 'Political',
+        added: '2026-08-11'
       },
       {
         id: 21, title: 'The Montel Interview',
-        creator: 'The Montel Williams Show',
+        creator: 'The Montel Williams Show', role: 'Broadcast on',
         desc: 'A daytime talk show appearance from 1997, recovered almost complete from a lost broadcast. Trump on wealth, fame and the press, two decades before any of it was political.',
         video: 'https://5vuchcm1ey9qvtdq.public.blob.vercel-storage.com/videos/montel-interview-1997.mp4',
         sourceUrl: 'https://www.youtube.com/watch?v=E5Xp5pjAhjw',
         sourceChannel: 'Lost TV Archive',
-        durationSec: 1999,
         poster: '/assets/montel_interview.jpg',
-        year: '1997', runtime: '33m', genre: 'Political'
+        year: '1997', durationSec: 1999, genre: 'Political',
+        added: '2026-08-11'
       },
       {
         id: 22, title: 'The Deposition',
-        creator: 'US District Court, SDNY',
+        creator: 'US District Court, SDNY', role: 'Released by',
         desc: 'The full deposition recorded for the E. Jean Carroll civil trial, released by the court. Nearly an hour of sworn testimony, unedited and without commentary.',
         video: 'https://5vuchcm1ey9qvtdq.public.blob.vercel-storage.com/videos/the-deposition-2023.mp4',
         sourceUrl: 'https://www.youtube.com/watch?v=wrYGg95SBY0',
         sourceChannel: 'FOX 5 New York',
-        durationSec: 2884,
         poster: '/assets/the_deposition.jpg',
-        year: '2023', runtime: '48m', genre: 'Political'
+        year: '2023', durationSec: 2884, genre: 'Political',
+        added: '2026-08-11'
       },
       {
         id: 23, title: 'Town Meeting of the World',
-        creator: 'CBS News',
+        creator: 'CBS News', role: 'Produced by',
         desc: 'In 1967 a sitting governor and a senator argued Vietnam by satellite with students in London. Reagan came prepared, Kennedy did not, and it is often called the debate that cost him.',
         video: 'https://5vuchcm1ey9qvtdq.public.blob.vercel-storage.com/videos/town-meeting-1967.mp4',
         sourceUrl: 'https://www.youtube.com/watch?v=_7J_ghhVR8k',
         sourceChannel: "C-SPAN's American History TV",
-        durationSec: 3172,
         poster: '/assets/town_meeting.jpg',
-        year: '1967', runtime: '53m', genre: 'Political'
+        year: '1967', durationSec: 3172, genre: 'Political',
+        added: '2026-08-11'
       },
       {
         id: 24, title: 'Predicting Everything',
-        creator: 'Elon Musk',
+        creator: 'Elon Musk', role: 'Interview with',
         desc: 'A 2007 interview from before the rockets landed and before the cars sold. Musk dismisses the legacy carmakers and describes almost exactly what the next fifteen years would look like.',
         video: 'https://5vuchcm1ey9qvtdq.public.blob.vercel-storage.com/videos/predicting-everything-2007.mp4',
         sourceUrl: 'https://www.youtube.com/watch?v=xyCOvT1Y5YQ',
         sourceChannel: 'TheMightyKappa',
-        durationSec: 1205,
         poster: '/assets/predicting_everything.jpg',
-        year: '2007', runtime: '20m', genre: 'Technology'
+        year: '2007', durationSec: 1205, genre: 'Technology',
+        added: '2026-08-11'
       },
       {
         id: 25, title: 'The Sick Mind of EDP445',
@@ -1701,11 +1905,11 @@ independent field reporting documentary</textarea></div></div>
         video: 'https://5vuchcm1ey9qvtdq.public.blob.vercel-storage.com/videos/mike-clum-the-sick-mind-of-edp445.mp4',
         sourceUrl: 'https://www.youtube.com/watch?v=qOqYIVKfV-U',
         sourceChannel: 'Mike Clum',
-        durationSec: 5658,
         freeToWatch: true,
         heroClip: '/assets/hero/edp445-hero.mp4',
         poster: '/assets/sick-mind-edp445.jpg',
-        year: '2026', runtime: '1h 34m', genre: 'True Crime'
+        year: '2026', durationSec: 5658, genre: 'True Crime',
+        added: '2026-08-27'
       },
       {
         id: 26, title: 'The Dark, Sad Life of Boogie2988',
@@ -1714,18 +1918,18 @@ independent field reporting documentary</textarea></div></div>
         video: 'https://5vuchcm1ey9qvtdq.public.blob.vercel-storage.com/videos/mike-clum-the-dark-sad-life-of-boogie2988.mp4',
         sourceUrl: 'https://www.youtube.com/watch?v=_QgDx0RIWY8',
         sourceChannel: 'Mike Clum',
-        durationSec: 3316,
         freeToWatch: true,
         heroClip: '/assets/hero/boogie2988-hero.mp4',
         poster: '/assets/boogie2988.jpg',
-        year: '2023', runtime: '55m', genre: 'True Crime'
+        year: '2023', durationSec: 3316, genre: 'True Crime',
+        added: '2026-08-28'
       },
 
       // ── Bunny Stream entries ──────────────────────────────────────────────
       // These stream adaptive HLS from library 757324 rather than a single mp4,
-      // so `video` is a playlist and the detail player attaches hls.js to it.
-      // They are new to the catalog, so unlike the archive entries above they
-      // have no `fallbackVideo` - there is no older copy to fall back to.
+      // so `video` is a playlist. They were new to the catalog when they went
+      // to Bunny, so unlike 1 to 19 they have no `fallbackVideo`: there is no
+      // older copy to fall back to.
       {
         id: 27, title: 'Man with a Movie Camera',
         creator: 'Dziga Vertov',
@@ -1734,7 +1938,8 @@ independent field reporting documentary</textarea></div></div>
         sourceChannel: 'Wikimedia Commons',
         sourceUrl: 'https://commons.wikimedia.org/wiki/File:Man_with_a_Movie_Camera_(1929)_by_Dziga_Vertov.webm',
         poster: '/assets/man_with_a_movie_camera.jpg',
-        year: '1929', runtime: '1h 7m', genre: 'Experimental'
+        year: '1929', durationSec: 4001, genre: 'Experimental',
+        license: 'Public domain', added: '2026-09-19'
       },
       {
         id: 28, title: 'The Negro Soldier',
@@ -1744,7 +1949,8 @@ independent field reporting documentary</textarea></div></div>
         sourceChannel: 'US Army',
         sourceUrl: 'https://archive.org/details/negrosoldier',
         poster: '/assets/the_negro_soldier.jpg',
-        year: '1944', runtime: '40m', genre: 'War'
+        year: '1944', durationSec: 2424, genre: 'War',
+        license: 'Public domain', added: '2026-09-19'
       },
       {
         id: 29, title: 'The Battle of Midway',
@@ -1754,7 +1960,8 @@ independent field reporting documentary</textarea></div></div>
         sourceChannel: 'US Navy',
         sourceUrl: 'https://archive.org/details/thebattleofmidway1942',
         poster: '/assets/battle_of_midway.jpg',
-        year: '1942', runtime: '18m', genre: 'War'
+        year: '1942', durationSec: 1090, genre: 'War',
+        license: 'Public domain', added: '2026-09-19'
       },
       {
         id: 30, title: 'Prelude to War',
@@ -1764,7 +1971,8 @@ independent field reporting documentary</textarea></div></div>
         sourceChannel: 'US Army',
         sourceUrl: 'https://archive.org/details/PreludeToWar',
         poster: '/assets/prelude_to_war.jpg',
-        year: '1942', runtime: '52m', genre: 'Propaganda'
+        year: '1942', durationSec: 3142, genre: 'Propaganda',
+        license: 'Public domain', added: '2026-09-19'
       },
       {
         id: 31, title: 'Divide and Conquer',
@@ -1774,7 +1982,58 @@ independent field reporting documentary</textarea></div></div>
         sourceChannel: 'US Army',
         sourceUrl: 'https://archive.org/details/DivideAndConquer',
         poster: '/assets/divide_and_conquer.jpg',
-        year: '1943', runtime: '56m', genre: 'Propaganda'
+        year: '1943', durationSec: 3382, genre: 'Propaganda',
+        license: 'Public domain', added: '2026-09-19'
+      },
+
+      // ── Added 2026-11-27 ──────────────────────────────────────────────────
+      // Four US government and Prelinger films, streamed from archive.org.
+      // Each was loaded and played from this page before it was listed.
+      {
+        id: 32, title: 'Nine from Little Rock',
+        creator: 'Charles Guggenheim',
+        desc: 'Seven years after they walked into Little Rock Central High behind federal troops, this film follows what became of the nine students. Jefferson Thomas, one of the nine, narrates. The US Information Agency made it for audiences abroad, and it won the Academy Award for documentary short subject.',
+        video: 'https://archive.org/download/306-5160_Restored/306-5160_Restored.mp4',
+        sourceChannel: 'US National Archives',
+        sourceUrl: 'https://archive.org/details/306-5160_Restored',
+        poster: '/assets/nine_from_little_rock.jpg',
+        year: '1964', durationSec: 1111, genre: 'History',
+        license: 'Public domain', added: '2026-11-27'
+      },
+      {
+        id: 33, title: 'The House in the Middle',
+        creator: 'National Clean Up-Paint Up-Fix Up Bureau', role: 'Produced by',
+        desc: 'Three small houses stand in the Nevada desert in front of an atomic bomb. The neglected ones burn; the tidy, freshly painted one in the middle does not. A paint industry trade group released this colour version, which is now in the National Film Registry.',
+        video: 'https://archive.org/download/0844_House_in_the_Middle_The_10_14_07_24/0844_House_in_the_Middle_The_10_14_07_24.mp4',
+        sourceChannel: 'Prelinger Archives',
+        sourceUrl: 'https://archive.org/details/0844_House_in_the_Middle_The_10_14_07_24',
+        poster: '/assets/house_in_the_middle.jpg',
+        year: '1954', durationSec: 726, genre: 'Propaganda',
+        license: 'Public domain', added: '2026-11-27'
+      },
+      {
+        id: 34, title: 'Shades of Gray',
+        creator: 'Joseph Henabery',
+        desc: 'After suppressing John Huston\'s Let There Be Light, the Army remade it. Actors replace the patients, the cast is entirely white, and scenes and dialogue from Huston\'s film are restaged. Both are in the catalog to compare.',
+        video: 'https://archive.org/download/0427_Shades_of_Gray_01_00_38_00/0427_Shades_of_Gray_01_00_38_00.mp4',
+        fallbackVideo: 'https://archive.org/download/shades_of_gray/shades_of_gray.mp4',
+        sourceChannel: 'Prelinger Archives',
+        sourceUrl: 'https://archive.org/details/0427_Shades_of_Gray_01_00_38_00',
+        poster: '/assets/shades_of_gray.jpg',
+        year: '1948', durationSec: 2028, genre: 'War',
+        license: 'Public domain', added: '2026-11-27'
+      },
+      {
+        id: 35, title: 'Report from the Aleutians',
+        creator: 'John Huston',
+        desc: 'The first of the three wartime documentaries John Huston made for the Army, shot in colour on Adak Island. Most of it is waiting: mud, mail call and weather, between bombing runs on Japanese-held Kiska. Huston narrates.',
+        video: 'https://archive.org/download/gov.dod.dimoc.20347/gov.dod.dimoc.20347_512kb.mp4',
+        fallbackVideo: 'https://archive.org/download/report-from-the-aleutians-1943/Report%20from%20the%20Aleutians%20(1943).mp4',
+        sourceChannel: 'US Department of Defense',
+        sourceUrl: 'https://archive.org/details/gov.dod.dimoc.20347',
+        poster: '/assets/report_from_the_aleutians.jpg',
+        year: '1943', durationSec: 2700, genre: 'War',
+        license: 'Public domain', added: '2026-11-27'
       }
     ];
     window.UNDRGRNDDocs = docs;
@@ -1799,6 +2058,70 @@ independent field reporting documentary</textarea></div></div>
       }
     }
 
+    // ─── Derived catalog facts ───
+    // Nothing about the catalog as a whole is typed by hand. Runtime labels,
+    // film counts, year ranges and the "last addition" date all come from
+    // `docs`, so none of them can go stale when a film is added or removed.
+    function formatRuntime(sec) {
+      const mins = Math.max(1, Math.round(sec / 60));
+      if (mins < 60) return `${mins}m`;
+      const hours = Math.floor(mins / 60);
+      const rest = mins % 60;
+      return rest ? `${hours}h ${rest}m` : `${hours}h`;
+    }
+
+    // Releases published from the admin desk carry a typed runtime and no
+    // measured duration, so fall back to that.
+    function runtimeOf(doc) {
+      return doc.durationSec ? formatRuntime(doc.durationSec) : (doc.runtime || '');
+    }
+
+    function filmCount(n) { return `${n} film${n === 1 ? '' : 's'}`; }
+
+    function yearSpan(items) {
+      const years = items.map(d => Number(d.year)).filter(Number.isFinite);
+      if (!years.length) return '';
+      const first = Math.min(...years);
+      const last = Math.max(...years);
+      return first === last ? String(first) : `${first}–${last}`;
+    }
+
+    function formatDay(iso) {
+      // Noon, so the date cannot slip a day in a timezone west of UTC.
+      const d = new Date(`${iso}T12:00:00`);
+      return Number.isNaN(d.getTime())
+        ? ''
+        : d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    function latestAdditions(limit) {
+      return docs
+        .filter(d => d.added)
+        .sort((a, b) => b.added.localeCompare(a.added) || String(b.id).localeCompare(String(a.id), 'en', { numeric: true }))
+        .slice(0, limit);
+    }
+
+    function renderCatalogFacts() {
+      const span = yearSpan(docs).replace('–', ' to ');
+      const newest = latestAdditions(1)[0];
+      const line = document.getElementById('catalog-line');
+      if (line) {
+        line.textContent = `${filmCount(docs.length)}, ${span}.`
+          + (newest ? ` Last addition ${formatDay(newest.added)}.` : '');
+      }
+      const foot = document.getElementById('footer-catalog');
+      if (foot) foot.textContent = `${filmCount(docs.length)}, ${span}`;
+    }
+
+    // Films streamed straight from archive.org are credited to their item
+    // page without anyone having to type the link in.
+    function sourceOf(doc) {
+      if (doc.sourceUrl) return { name: doc.sourceChannel || 'the source', url: doc.sourceUrl };
+      const item = /archive\.org\/download\/([^/]+)\//.exec(doc.video || '');
+      if (item) return { name: doc.sourceChannel || 'the Internet Archive', url: `https://archive.org/details/${item[1]}` };
+      return doc.sourceChannel ? { name: doc.sourceChannel, url: '' } : null;
+    }
+
     // ─── Watch Progress (localStorage) ───
     function getProgress(id) {
       try { return parseFloat(localStorage.getItem(`progress_${id}`)) || 0; } catch { return 0; }
@@ -1806,33 +2129,50 @@ independent field reporting documentary</textarea></div></div>
     function saveProgress(id, pct) {
       try { localStorage.setItem(`progress_${id}`, pct); } catch {}
     }
+    // A film counts as started once it is past its opening seconds and until
+    // the credits. A card that was tapped and backed out of, or a film that
+    // was watched to the end, should not sit in "Continue watching" for good.
+    function inProgress(doc) {
+      const pct = getProgress(doc.id);
+      if (pct >= 95) return false;
+      return doc.durationSec ? (pct / 100) * doc.durationSec >= 20 : pct >= 1;
+    }
 
     // ─── Genres ───
-    const genres = ['All', ...new Set(docs.map(d => d.genre))];
     let activeGenre = 'All';
-
     const filterBar = document.getElementById('filter-bar');
-    genres.forEach(g => {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = `filter-chip${g === 'All' ? ' active' : ''}`;
-      chip.textContent = g;
-      chip.setAttribute('aria-pressed', String(g === 'All'));
-      chip.onclick = () => filterByGenre(g);
-      filterBar.appendChild(chip);
-    });
+
+    // Rebuilt with the rows, so a release published from the admin desk in a
+    // genre nobody has used yet still gets a chip.
+    function renderGenreChips() {
+      const genres = ['All', ...new Set(docs.map(d => d.genre))];
+      if (!genres.includes(activeGenre)) activeGenre = 'All';
+      filterBar.replaceChildren(...genres.map(g => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `filter-chip${g === activeGenre ? ' active' : ''}`;
+        chip.textContent = g;
+        chip.setAttribute('aria-pressed', String(g === activeGenre));
+        chip.onclick = () => filterByGenre(g);
+        return chip;
+      }));
+    }
+
+    function navHeight() {
+      return document.getElementById('navbar').getBoundingClientRect().height;
+    }
 
     function filterByGenre(genre) {
       activeGenre = genre;
-      document.querySelectorAll('.filter-chip').forEach(c => {
-        c.classList.toggle('active', c.textContent === genre);
-        c.setAttribute('aria-pressed', String(c.textContent === genre));
-      });
+      const filtered = genre !== 'All';
       // A filtered view shouldn't be headlined by a film outside the filter;
       // pause the hero video while it's hidden so it doesn't burn bandwidth.
       const heroSection = document.getElementById('hero-section');
       const heroVid = document.getElementById('hero-video');
-      if (genre === 'All') {
+      // With the hero gone the chips would slide up underneath the fixed
+      // navbar; the class reserves that space.
+      document.getElementById('main-view').classList.toggle('is-filtered', filtered);
+      if (!filtered) {
         heroSection.style.display = '';
         if (heroVid && heroMotionAllowed) heroVid.play().catch(() => {});
         if (heroMotionAllowed) resetHeroTimer();
@@ -1842,6 +2182,13 @@ independent field reporting documentary</textarea></div></div>
         clearInterval(heroInterval);
       }
       renderRows();
+      // The hero is a whole screen tall, so hiding or restoring it moves
+      // everything below it. Put the chip row back under the navbar either
+      // way, so the viewer stays where they were looking.
+      const top = filtered ? 0 : filterBar.getBoundingClientRect().top + window.scrollY - navHeight() - 16;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+      const active = filterBar.querySelector('.filter-chip.active');
+      if (active) filterBar.scrollTo({ left: active.offsetLeft - filterBar.offsetLeft - 20, behavior: 'instant' });
     }
 
     // ─── Render Cards ───
@@ -1870,27 +2217,28 @@ independent field reporting documentary</textarea></div></div>
     });
 
     function createCard(doc) {
-      const progress = Math.max(0, Math.min(100, getProgress(doc.id)));
+      const progress = inProgress(doc) ? Math.max(0, Math.min(100, getProgress(doc.id))) : 0;
       const progressBar = progress > 0 ? `<div class="card-progress"><div class="card-progress-fill" style="width:${progress}%"></div></div>` : '';
       const availability = doc.comingSoon ? '<span class="card-coming-soon">Coming soon</span>' : '';
+      const runtime = runtimeOf(doc);
+      const facts = [doc.year, runtime].filter(Boolean).map(escapeMarkup).join(' &middot; ');
+      // The creator may be cut short on a narrow card; the year and runtime
+      // never are, and the title stops at two lines.
       return `
         <div class="card loading" role="button" tabindex="0" data-doc-id="${escapeMarkup(doc.id)}"
-             aria-label="${doc.comingSoon ? 'Coming soon: ' : 'Watch '}${escapeMarkup(doc.title)}, ${escapeMarkup(doc.year)}, ${escapeMarkup(doc.runtime)}">
-          <img src="${safeMediaUrl(doc.poster, '/og-image.jpg')}" alt="Poster for ${escapeMarkup(doc.title)}" decoding="async"
+             aria-label="${doc.comingSoon ? 'Coming soon: ' : 'Watch '}${escapeMarkup(doc.title)}, ${escapeMarkup(doc.year)}, ${escapeMarkup(runtime)}">
+          <img src="${safeMediaUrl(doc.poster, '/og-image.jpg')}" alt="" decoding="async"
                onload="this.parentElement.classList.remove('loading')"
-               onerror="this.parentElement.classList.remove('loading')">
+               onerror="this.parentElement.classList.remove('loading'); this.parentElement.classList.add('no-poster')">
           <div class="play-icon">
-            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
           </div>
           <div class="card-overlay">
             <div class="card-genre-tag">${escapeMarkup(doc.genre)}</div>
             <div class="card-title">${escapeMarkup(doc.title)}</div>
             <div class="card-meta-line">
-              <span>${escapeMarkup(doc.creator)}</span>
-              <span>&middot;</span>
-              <span>${escapeMarkup(doc.year)}</span>
-              <span>&middot;</span>
-              <span>${escapeMarkup(doc.runtime)}</span>
+              <span class="card-creator">${escapeMarkup(doc.creator)}</span>
+              <span class="card-facts">${facts}</span>
             </div>
           </div>
           ${availability}
@@ -1899,30 +2247,58 @@ independent field reporting documentary</textarea></div></div>
       `;
     }
 
-    // ─── Row Definitions ───
-    const rowDefs = [
-      { id: 'continue', title: 'Continue Watching', filter: d => getProgress(d.id) > 0 },
-      { id: 'trending', title: 'Trending This Week', filter: () => true, slice: [0, 6] },
-      // [2,8] overlapped Trending's [0,6]; the same films fronted both rows.
-      { id: 'new', title: 'New Arrivals', filter: () => true, slice: [6, 12] },
-      { id: 'exclusives', title: 'Underground Exclusives', filter: () => true, reverse: true, slice: [0, 6] },
+    // ─── Rows ───
+    // The browse page is a timeline. Which era a film sits in, the years
+    // printed beside each heading and every count are worked out from the
+    // films themselves; only the era names and their last years are editorial.
+    const ERAS = [
+      { id: 'silent',  title: 'The silent era',          until: 1929 },
+      { id: 'newdeal', title: 'Depression and New Deal', until: 1941 },
+      { id: 'war',     title: 'The war years',           until: 1946 },
+      { id: 'coldwar', title: 'The Cold War years',      until: 1989 },
+      { id: 'recent',  until: Infinity }
     ];
 
-    function rowHtml(id, title, items) {
-      return `
-        <section class="row">
-          <div class="row-header">
-            <h2>${escapeMarkup(title)}</h2>
+    function byYear(a, b) {
+      return Number(a.year) - Number(b.year) || String(a.title).localeCompare(String(b.title));
+    }
+
+    function eraRows() {
+      let after = -Infinity;
+      return ERAS.map(era => {
+        const from = after;
+        after = era.until;
+        const items = docs
+          .filter(d => { const y = Number(d.year); return y > from && y <= era.until; })
+          .sort(byYear);
+        return {
+          id: era.id,
+          title: era.title || `Since ${from + 1}`,
+          meta: `${yearSpan(items)} · ${filmCount(items.length)}`,
+          items
+        };
+      }).filter(row => row.items.length);
+    }
+
+    function rowHtml(id, title, meta, items, grid = false) {
+      const arrows = grid ? '' : `
             <div class="row-arrows">
               <button class="row-arrow" type="button" onclick="scrollRow('row-${escapeMarkup(id)}', -1)" aria-label="Scroll ${escapeMarkup(title)} left">
-                <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
               </button>
               <button class="row-arrow" type="button" onclick="scrollRow('row-${escapeMarkup(id)}', 1)" aria-label="Scroll ${escapeMarkup(title)} right">
-                <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
               </button>
-            </div>
+            </div>`;
+      return `
+        <section class="row" aria-label="${escapeMarkup(title)}">
+          <div class="row-header">
+            <div class="row-heading">
+              <h2>${escapeMarkup(title)}</h2>
+              ${meta ? `<span class="row-meta">${escapeMarkup(meta)}</span>` : ''}
+            </div>${arrows}
           </div>
-          <div class="row-scroll" id="row-${escapeMarkup(id)}" aria-label="${escapeMarkup(title)}">
+          <div class="row-scroll${grid ? ' is-grid' : ''}" id="row-${escapeMarkup(id)}">
             ${items.map(createCard).join('')}
           </div>
         </section>
@@ -1930,37 +2306,51 @@ independent field reporting documentary</textarea></div></div>
     }
 
     function renderRows() {
+      renderGenreChips();
+      renderCatalogFacts();
       const container = document.getElementById('content-rows');
       let html = '';
 
       if (activeGenre !== 'All') {
-        // A filtered pool is too small to slice into trending/new/exclusives —
-        // the same films fronted every row. One honest row instead.
-        const pool = docs.filter(d => d.genre === activeGenre);
-        const started = pool.filter(d => getProgress(d.id) > 0);
-        if (started.length) html += rowHtml('continue', 'Continue Watching', started);
-        html += rowHtml('genre', `${activeGenre} · ${pool.length} film${pool.length === 1 ? '' : 's'}`, pool);
+        // One genre is a single list, oldest first, rather than the timeline.
+        const pool = docs.filter(d => d.genre === activeGenre).sort(byYear);
+        const started = pool.filter(inProgress);
+        if (started.length) html += rowHtml('continue', 'Continue watching', '', started);
+        html += rowHtml('genre', activeGenre, `${yearSpan(pool)} · ${filmCount(pool.length)}`, pool, true);
         container.innerHTML = html;
         return;
       }
 
-      rowDefs.forEach(row => {
-        let items = docs.filter(row.filter);
-        if (row.reverse) items = [...items].reverse();
-        if (row.slice) items = items.slice(row.slice[0], row.slice[1]);
-        if (items.length === 0) return;
-        html += rowHtml(row.id, row.title, items);
-      });
+      const started = docs.filter(inProgress);
+      if (started.length) html += rowHtml('continue', 'Continue watching', '', started);
+
+      const latest = latestAdditions(8);
+      if (latest.length) html += rowHtml('latest', 'Latest additions', formatDay(latest[0].added), latest);
+
+      for (const era of eraRows()) html += rowHtml(era.id, era.title, era.meta, era.items);
 
       container.innerHTML = html;
+      syncRowArrows();
     }
 
     function scrollRow(id, dir) {
       const el = document.getElementById(id);
-      if (el) el.scrollBy({ left: dir * 320, behavior: 'smooth' });
+      if (el) el.scrollBy({ left: dir * Math.max(320, el.clientWidth * 0.8), behavior: 'smooth' });
     }
 
+    // A row whose films all fit on screen has nowhere to scroll, so its
+    // arrows would be two buttons that do nothing.
+    function syncRowArrows() {
+      document.querySelectorAll('#content-rows .row').forEach(row => {
+        const scroller = row.querySelector('.row-scroll');
+        const arrows = row.querySelector('.row-arrows');
+        if (scroller && arrows) arrows.hidden = scroller.scrollWidth <= scroller.clientWidth + 1;
+      });
+    }
+    window.addEventListener('resize', syncRowArrows);
+
     renderRows();
+    document.getElementById('footer-year').textContent = new Date().getFullYear();
 
     // ─── Hero Rotation ───
     // Each feature is a hand-picked moment from a real film in the catalog —
@@ -1969,12 +2359,13 @@ independent field reporting documentary</textarea></div></div>
     const featured = [
       { doc: docs.find(d => d.id === 25), start: 0, end: 31 },   // The Sick Mind of EDP445 — Mike Clum, pinned as the face
       { doc: docs.find(d => d.id === 26), start: 0, end: 31 },   // The Dark, Sad Life of Boogie2988 — Mike Clum, the sit-down interview
-      { doc: docs.find(d => d.id === 12), start: 470, end: 500 },  // Dead of Night — the cemetery attack
+      { doc: docs.find(d => d.id === 33), start: 508, end: 546 }, // The House in the Middle — the blast, then the one house left standing
+      { doc: docs.find(d => d.id === 12), start: 470, end: 500 },  // Night of the Living Dead — the cemetery attack
       // Re-cued for the 32m FDR Library print: the old 995s mark was timed to a
       // 43m copy that archive.org pulled, and landed mid-crowd-scene here.
-      { doc: docs.find(d => d.id === 2),  start: 1168, end: 1198 }, // Concrete Utopia — gridlock montage, Copland score
-      { doc: docs.find(d => d.id === 16), start: 58,  end: 88 },   // Design for Dreaming — surreal GM musical
-      { doc: docs.find(d => d.id === 11), start: 8,   end: 38 }    // Nuclear Anxiety — the Bert the Turtle jingle
+      { doc: docs.find(d => d.id === 2),  start: 1168, end: 1198 }, // The City — gridlock montage, Copland score
+      { doc: docs.find(d => d.id === 16), start: 58,  end: 88 },   // Design for Dreaming — the Motorama ballet
+      { doc: docs.find(d => d.id === 11), start: 8,   end: 38 }    // Duck and Cover — the Bert the Turtle jingle
     ]
       // The hero streams an mp4 directly and seeks with a #t= fragment, which
       // neither a YouTube embed nor an HLS playlist can do — hls.js is wired to
@@ -2015,7 +2406,9 @@ independent field reporting documentary</textarea></div></div>
     function renderHero(idx) {
       const feat = featured[idx];
       const doc = feat.doc;
-      document.getElementById('hero-genre').textContent = doc.genre + ' Documentary';
+      // Genre and year, not "<genre> Documentary": not everything here is
+      // one, and "Documentary Documentary" was one genre away.
+      document.getElementById('hero-genre').textContent = `${doc.genre} · ${doc.year}`;
       document.getElementById('hero-title').textContent = doc.title;
       document.getElementById('hero-desc').textContent = doc.desc;
 
@@ -2042,9 +2435,10 @@ independent field reporting documentary</textarea></div></div>
         dot.setAttribute('aria-pressed', String(i === idx));
       });
 
-      // Wire buttons
+      // Watch starts the film. More Info opens the same page without
+      // starting it, so the two buttons are not one button twice.
       document.getElementById('hero-watch-btn').onclick = () => openDetail(doc);
-      document.getElementById('hero-info-btn').onclick = () => openDetail(doc);
+      document.getElementById('hero-info-btn').onclick = () => openDetail(doc, { autoplay: false });
     }
 
     // When the curated moment ends, move on to the next feature.
@@ -2053,18 +2447,18 @@ independent field reporting documentary</textarea></div></div>
       if (this.currentTime >= feat.end) nextHero();
     });
     // If a stream stalls or errors, don't leave a frozen hero — rotate on.
-    document.getElementById('hero-video').addEventListener('error', () => {
-      console.log('Hero video failed, rotating to next feature');
+    document.getElementById('hero-video').addEventListener('error', function() {
+      if (!this.getAttribute('src')) return; // cleared on purpose, not a failure
       setTimeout(nextHero, 1500);
     });
 
     // Build indicators
     const indicatorContainer = document.getElementById('hero-indicators');
-    featured.forEach((_, i) => {
+    featured.forEach((f, i) => {
       const dot = document.createElement('button');
       dot.type = 'button';
       dot.className = `hero-dot${i === 0 ? ' active' : ''}`;
-      dot.setAttribute('aria-label', `Show featured documentary ${i + 1} of ${featured.length}`);
+      dot.setAttribute('aria-label', `Show ${f.doc.title}, feature ${i + 1} of ${featured.length}`);
       dot.setAttribute('aria-pressed', String(i === 0));
       dot.onclick = () => { heroIndex = i; renderHero(i); resetHeroTimer(); };
       indicatorContainer.appendChild(dot);
@@ -2088,10 +2482,10 @@ independent field reporting documentary</textarea></div></div>
     // ─── Navigation ───
     window.addEventListener('scroll', () => {
       document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
-    });
+    }, { passive: true });
 
-    function toggleMobileNav() {
-      const open = document.getElementById('nav-links').classList.toggle('open');
+    function setMobileNav(open) {
+      document.getElementById('nav-links').classList.toggle('open', open);
       // Keep the button's state in sync, otherwise a screen reader always
       // announces the menu as collapsed no matter what it is actually doing.
       const btn = document.getElementById('hamburger');
@@ -2101,17 +2495,48 @@ independent field reporting documentary</textarea></div></div>
       }
     }
 
+    function toggleMobileNav() {
+      const open = !document.getElementById('nav-links').classList.contains('open');
+      if (open) setMobileSearch(false);
+      setMobileNav(open);
+    }
+
     // ─── Search ───
     const searchInput = document.getElementById('search-input');
     const searchResults = document.getElementById('search-results');
     const searchWrap = document.getElementById('search-wrap');
 
+    // Below 480px there is no room for the field in the navbar, and it used
+    // to be hidden outright, which left phones with no search at all. A
+    // button now drops the field in under the navbar instead.
+    function setMobileSearch(open) {
+      document.getElementById('navbar').classList.toggle('search-open', open);
+      const btn = document.getElementById('search-toggle');
+      if (btn) {
+        btn.setAttribute('aria-expanded', String(open));
+        btn.setAttribute('aria-label', open ? 'Close search' : 'Search films');
+      }
+      if (open) {
+        searchInput.focus();
+      } else {
+        searchInput.value = '';
+        closeSearch();
+      }
+    }
+
+    function toggleMobileSearch() {
+      const open = !document.getElementById('navbar').classList.contains('search-open');
+      if (open) setMobileNav(false);
+      setMobileSearch(open);
+    }
+
     searchInput.addEventListener('focus', () => searchWrap.classList.add('expanded'));
     searchInput.addEventListener('blur', () => {
       setTimeout(() => {
         searchWrap.classList.remove('expanded');
-        searchResults.classList.remove('open');
-        searchInput.setAttribute('aria-expanded', 'false');
+        // Moving from the field into the results is not leaving the search.
+        if (searchWrap.contains(document.activeElement)) return;
+        closeSearch();
       }, 200);
     });
 
@@ -2122,6 +2547,7 @@ independent field reporting documentary</textarea></div></div>
 
     function selectSearchResult(result) {
       const documentary = docs.find((item) => String(item.id) === result.dataset.searchId);
+      setMobileSearch(false);
       if (documentary) openDetail(documentary);
     }
 
@@ -2130,7 +2556,7 @@ independent field reporting documentary</textarea></div></div>
       if (matches.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'search-empty';
-        empty.textContent = 'No documentaries found. Try a title, creator or genre.';
+        empty.textContent = 'No films found. Try a title, a director, a year or a genre.';
         searchResults.appendChild(empty);
         return;
       }
@@ -2154,7 +2580,7 @@ independent field reporting documentary</textarea></div></div>
         title.textContent = documentary.title;
         const creator = document.createElement('span');
         creator.className = 'search-result-creator';
-        creator.textContent = `${documentary.creator} · ${documentary.genre} · ${documentary.runtime}`;
+        creator.textContent = [documentary.creator, documentary.year, runtimeOf(documentary)].filter(Boolean).join(' · ');
         info.append(title, creator);
         result.append(poster, info);
         result.addEventListener('click', () => selectSearchResult(result));
@@ -2166,11 +2592,11 @@ independent field reporting documentary</textarea></div></div>
       const q = e.target.value.toLowerCase().trim();
       if (!q) { closeSearch(); return; }
 
+      // `aka` carries a film's other names, so "Tell Your Children" and the
+      // titles this site used to give these films still find them.
       const matches = docs.filter(d =>
-        d.title.toLowerCase().includes(q) ||
-        d.creator.toLowerCase().includes(q) ||
-        d.genre.toLowerCase().includes(q) ||
-        d.desc.toLowerCase().includes(q)
+        [d.title, ...(d.aka || []), d.creator, d.genre, d.year, d.desc]
+          .some(field => String(field || '').toLowerCase().includes(q))
       );
 
       renderSearchMatches(matches);
@@ -2182,6 +2608,7 @@ independent field reporting documentary</textarea></div></div>
       if (event.key === 'Escape') {
         searchInput.value = '';
         closeSearch();
+        setMobileSearch(false);
         return;
       }
       if (event.key === 'ArrowDown') {
@@ -2221,18 +2648,94 @@ independent field reporting documentary</textarea></div></div>
       profile: document.getElementById('profile-view')
     };
     const player = document.getElementById('main-player');
+    let currentView = 'main';
     let currentDocId = null;
+    let mainScrollY = 0;        // where the viewer was on the browse page
+
+    // ─── Routes ───
+    // Every view has an address, and the browser's Back and Forward buttons
+    // move between them. Before this the address bar was rewritten with
+    // replaceState and never read: a copied film link opened the home page,
+    // and Back (the swipe from the edge, on a phone) left the site.
+    const VIEW_HASH = { creator: 'journalist', about: 'about', legal: 'legal', profile: 'profile', admin: 'admin' };
+
+    function parseRoute(hash) {
+      const h = String(hash || '').replace(/^#/, '');
+      const watch = /^watch-(.+)$/.exec(h);
+      if (watch) {
+        let id = watch[1];
+        try { id = decodeURIComponent(id); } catch {}
+        return { view: 'detail', id };
+      }
+      // "creator" is what older links and the installed app's shortcut used.
+      if (h === 'journalist' || h === 'creator' || h === 'creator-application') return { view: 'creator' };
+      if (h === 'about' || h === 'legal' || h === 'profile' || h === 'admin') return { view: h };
+      return { view: 'main' };
+    }
+
+    function routeUrl(view, id) {
+      const base = window.location.pathname + window.location.search;
+      if (view === 'detail') return `${base}#watch-${encodeURIComponent(id)}`;
+      return VIEW_HASH[view] ? `${base}#${VIEW_HASH[view]}` : base;
+    }
+
+    let historyDepth = 0;       // how many of our own entries sit behind this one
+
+    function recordRoute(view, id, mode) {
+      if (mode === 'none') return;
+      const url = routeUrl(view, id);
+      if (mode === 'replace' || (history.state && history.state.view === view && String(history.state.id ?? '') === String(id ?? ''))) {
+        history.replaceState({ view, id: id ?? null, depth: historyDepth }, '', url);
+      } else {
+        historyDepth += 1;
+        history.pushState({ view, id: id ?? null, depth: historyDepth }, '', url);
+      }
+    }
+
+    function applyRoute(route, mode) {
+      if (route.view === 'detail') {
+        const doc = docs.find(d => String(d.id) === String(route.id));
+        // An address typed or followed should never start a film on its own.
+        if (doc && openDetail(doc, { autoplay: false, history: mode })) return;
+        showView('main', { history: 'replace' });
+        return;
+      }
+      const restoreScroll = mode === 'none';
+      if (!showView(route.view, { history: mode, restoreScroll })) showView('main', { history: 'replace' });
+    }
+
+    // Scroll position is ours to manage: the views are one document, so the
+    // browser's own restoration would put a film page at the browse offset.
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+    window.addEventListener('popstate', (event) => {
+      historyDepth = event.state && Number.isFinite(event.state.depth) ? event.state.depth : 0;
+      applyRoute(parseRoute(window.location.hash), 'none');
+    });
 
     // ─── Media adapter ───────────────────────────────────────────────────────
-    // Entries come from two places: mp4s on archive.org, and YouTube. Rather
-    // than fork the controls, both are wrapped in one interface and every
-    // control talks to `media` instead of the <video> element directly. A
-    // viewer gets the same progress bar, scrubbing and shortcuts either way.
+    // A film plays one of three ways: an mp4 handed to the <video> element, an
+    // HLS stream (natively where the browser can, through hls.js where it
+    // cannot), or a YouTube embed as the last fallback for the entries taken
+    // from YouTube. All three sit behind one interface, and every control
+    // talks to `media` instead of the <video> element directly, so a viewer
+    // gets the same progress bar, scrubbing and shortcuts either way.
     let ytPlayer = null;        // YT.Player instance, created lazily
     let ytReady = false;        // API script loaded
     let ytPoll = null;          // YouTube has no timeupdate event; poll instead
     let usingYouTube = false;
     let hls = null;             // Hls.js instance for Bunny Stream entries
+
+    // True only while the detail view is showing a film that is meant to be
+    // loading or playing. Every failure path checks it first. Without it,
+    // clearing the element on the way out raised an error event of its own,
+    // which was read as a dead stream: the hidden player then switched to the
+    // film's fallback copy and kept playing it behind the browse page.
+    let playbackActive = false;
+    let playIntent = false;     // the viewer wants this film playing, not just open
+    let playAttempt = 0;        // bumped per load, so a stale promise cannot touch a new one
+    let pendingResume = null;   // { id, pct }, applied once that film's metadata arrives
+    let loadWatchdog = null;
 
     const htmlMedia = {
       get paused()      { return player.paused; },
@@ -2268,16 +2771,23 @@ independent field reporting documentary</textarea></div></div>
     let media = htmlMedia;
 
     // ─── HLS (Bunny Stream) ──────────────────────────────────────────────────
-    // Bunny Stream serves adaptive HLS, not a single mp4. hls.js feeds it to
-    // the same <video> element through Media Source Extensions, so `htmlMedia`
-    // above and every control below work unchanged — the only difference is
-    // who fills the buffer. Safari and iOS play HLS natively and must NOT get
-    // hls.js: MSE is either absent or worse than the built-in path there.
+    // Bunny Stream serves adaptive HLS, not a single mp4. On Apple's browsers
+    // the playlist goes straight into the <video> element. Everywhere else
+    // hls.js feeds the same element through Media Source Extensions, so
+    // `htmlMedia` above and every control below work unchanged — the only
+    // difference is who fills the buffer.
     // Declared as a function, not a const arrow: the hero's `featured` list is
     // filtered at script-evaluation time, far above this block, and would hit
     // the temporal dead zone of a const.
     function isHlsUrl(url) { return /\.m3u8(\?|#|$)/i.test(url || ''); }
     const nativeHls = () => !!player.canPlayType('application/vnd.apple.mpegurl');
+    // Apple's browsers play HLS themselves and do it well, so they keep the
+    // built-in path. Chrome now claims HLS support as well, which quietly
+    // moved it onto that path here, and its built-in player cannot open
+    // Bunny's single-rendition playlists: the request for the playlist dies
+    // with ERR_CONTENT_DECODING_FAILED, six films at the time of writing. So
+    // anything that is not WebKit goes through hls.js, as it always used to.
+    const preferNativeHls = () => /Apple/.test(navigator.vendor || '') && nativeHls();
 
     function loadHlsLib() {
       return new Promise((resolve) => {
@@ -2292,41 +2802,65 @@ independent field reporting documentary</textarea></div></div>
         s.id = 'hls-script';
         s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1';
         s.onload = () => resolve();
-        // Resolve on failure too; the caller checks for window.Hls and raises
-        // the player error panel, which is a better outcome than hanging.
-        s.onerror = () => resolve();
+        // Resolve on failure too; the caller checks for window.Hls and falls
+        // back, which is a better outcome than hanging. Drop the tag so the
+        // next attempt can fetch it again.
+        s.onerror = () => { s.remove(); resolve(); };
         document.head.appendChild(s);
       });
     }
 
     function teardownHls() {
       if (!hls) return;
-      try { hls.destroy(); } catch (e) {}
+      const instance = hls;
       hls = null;
-      // hls.js attaches through MSE by setting the element's OWN src to a
-      // blob: URL, and destroy() leaves that attribute behind pointing at a
-      // revoked object. A <video src> always wins over its <source> children,
-      // so without this the next mp4 to load - the fallbackVideo path most of
-      // all - loads the dead blob and dies with a format error instead.
-      player.removeAttribute('src');
+      try { instance.destroy(); } catch (e) {}
+    }
+
+    // A film that the browser plays itself goes in as a <source> child made
+    // for that load, with its type stated. The type matters: left to work it
+    // out from the response, Chrome's built-in HLS turned away the Bunny
+    // films that have a single rendition.
+    function setPlayerSource(url) {
+      player.querySelectorAll('source').forEach(s => s.remove());
+      const source = document.createElement('source');
+      source.src = url;
+      source.type = isHlsUrl(url) ? 'application/vnd.apple.mpegurl' : 'video/mp4';
+      player.appendChild(source);
+      player.load();
+    }
+
+    // Empty the <video> element completely. The <source> is removed rather
+    // than blanked: an empty <source> left behind raises an error event every
+    // time the element reloads, and that used to be read as a dead stream.
+    function unloadPlayer() {
+      teardownHls();
+      try { player.pause(); } catch (e) {}
+      const sources = player.querySelectorAll('source');
+      if (player.hasAttribute('src') || sources.length) {
+        sources.forEach(s => s.remove());
+        player.removeAttribute('src');
+        player.load();
+      }
     }
 
     function loadHlsSource(url, onReady) {
       teardownHls();
-      hls = new window.Hls({ enableWorker: true });
-      hls.on(window.Hls.Events.ERROR, (_evt, data) => {
+      const instance = new window.Hls({ enableWorker: true });
+      hls = instance;
+      instance.on(window.Hls.Events.ERROR, (_evt, data) => {
         // Non-fatal errors are routine (a dropped segment, a stalled fragment);
         // hls.js recovers from those itself. Only a fatal one is a dead stream,
         // and a dead Bunny library is exactly how the 2026-08 trial ended.
-        if (!data.fatal) return;
+        if (!data.fatal || hls !== instance) return;
         teardownHls();
         handlePlaybackFailure();
       });
-      hls.attachMedia(player);
-      hls.on(window.Hls.Events.MEDIA_ATTACHED, () => hls.loadSource(url));
+      instance.attachMedia(player);
+      instance.on(window.Hls.Events.MEDIA_ATTACHED, () => instance.loadSource(url));
       // Start once there is a manifest to start from, not the moment the
       // element is attached — at that point there is no buffer to play.
-      if (onReady) hls.on(window.Hls.Events.MANIFEST_PARSED, () => onReady());
+      if (onReady) instance.on(window.Hls.Events.MANIFEST_PARSED, () => { if (hls === instance) onReady(); });
     }
 
     function loadYouTubeApi() {
@@ -2339,7 +2873,7 @@ independent field reporting documentary</textarea></div></div>
           s.id = 'yt-api-script';
           s.src = 'https://www.youtube.com/iframe_api';
           // If YouTube is blocked or offline, fail loudly rather than hang.
-          s.onerror = () => { showPlayerError(); resolve(); };
+          s.onerror = () => { s.remove(); resolve(); };
           document.head.appendChild(s);
         }
       });
@@ -2353,36 +2887,56 @@ independent field reporting documentary</textarea></div></div>
       ytPoll = setInterval(() => { updateProgress(); updatePlayIcon(); }, 250);
     }
 
-    // Fires when the source itself is unreachable or undecodable (a pulled
-    // archive item, a moov-at-end file). Without this the player just sits on
-    // a frozen frame and looks like a broken page.
-    //
-    // Ignore it while a YouTube entry is playing: switching to an embed clears
-    // this element's src, and an empty src raises an error event of its own.
-    // Reporting that would put a failure panel over a perfectly good video.
-    // Self-hosted films keep a YouTube original in sourceUrl. If the CDN copy
-    // dies (a lapsed Bunny zone, most likely), fall back to the embed before
-    // surrendering to the error panel. One attempt per film per visit: a
-    // successful fallback sticks for the session, and an unembeddable original
-    // (the FOX deposition) lands on the panel via the embed's own onError.
-    //
-    // Both playback backends land here. An mp4 reports failure through the
-    // <video> element's error event; an HLS stream reports it through hls.js,
-    // which fires its own fatal error and leaves the element itself innocent.
-    function handlePlaybackFailure() {
-      const doc = docs.find(d => d.id === currentDocId);
+    // ─── Loading and failure ─────────────────────────────────────────────────
+    // A film on archive.org can take several seconds to answer. Until the
+    // first frame is ready the player says so, instead of sitting on a black
+    // frame with a play button that appears to do nothing.
+    function setLoading(on) {
+      videoContainer.classList.toggle('loading', on);
+      document.getElementById('player-loading').hidden = !on;
+    }
 
-      // One host going down is the failure this catalog has actually suffered:
-      // the 2026-08 Bunny trial lapsed and every film it served 403'd at once.
-      // Entries moved to Bunny keep their previous public copy in
-      // `fallbackVideo`, so that outage degrades to a slower stream instead of
-      // a dead player. One attempt per film per visit, and it sticks for the
-      // session once it works.
-      if (doc && doc.fallbackVideo && !doc.triedFallbackVideo) {
-        doc.triedFallbackVideo = true;
-        doc.video = doc.fallbackVideo;
+    function clearLoadWatchdog() {
+      if (loadWatchdog) { clearTimeout(loadWatchdog); loadWatchdog = null; }
+    }
+
+    // A host that accepts the connection and then sends nothing never raises
+    // an error. If a film has not produced its metadata in this long, treat
+    // it as failed and move to the next copy.
+    function armLoadWatchdog() {
+      clearLoadWatchdog();
+      const openedFor = currentDocId;
+      loadWatchdog = setTimeout(() => {
+        if (!playbackActive || currentDocId !== openedFor || usingYouTube) return;
+        if (player.readyState >= 1) return;
+        handlePlaybackFailure();
+      }, 30000);
+    }
+
+    // The copy to play: the fallback once the first host has failed this visit.
+    function playbackUrl(doc) {
+      return doc.usingFallback && doc.fallbackVideo ? doc.fallbackVideo : doc.video;
+    }
+
+    // Both playback backends land here. An mp4 or a native HLS stream reports
+    // failure through the <video> element's error event; a stream fed by
+    // hls.js reports it through hls.js, which fires its own fatal error.
+    //
+    // One host going down is the failure this catalog has actually suffered:
+    // the 2026-08 Bunny trial lapsed and every film it served 403'd at once.
+    // So the order is: the film's second copy (`fallbackVideo`), then the
+    // YouTube original as an embed for the entries that have one, and only
+    // then the error panel. Each step is tried once per film per visit, and a
+    // step that works sticks for the session.
+    function handlePlaybackFailure() {
+      if (!playbackActive) return;
+      const doc = docs.find(d => d.id === currentDocId);
+      clearLoadWatchdog();
+
+      if (doc && doc.fallbackVideo && !doc.usingFallback) {
+        doc.usingFallback = true;
         hidePlayerError();
-        openFileSource(doc, getProgress(doc.id));
+        openFileSource(doc, getProgress(doc.id), playIntent);
         return;
       }
 
@@ -2397,11 +2951,37 @@ independent field reporting documentary</textarea></div></div>
       showPlayerError();
     }
 
+    // Capture phase, because a source that cannot be fetched or decoded
+    // reports on the <source> element and that event does not bubble.
     player.addEventListener('error', () => {
-      if (usingYouTube) return;
-      if (!player.currentSrc) return;
+      // hls.js reports its own failures; an embed has no <video> to fail.
+      if (!playbackActive || usingYouTube || hls) return;
       handlePlaybackFailure();
     }, true);
+
+    player.addEventListener('loadedmetadata', () => {
+      if (usingYouTube) return;
+      clearLoadWatchdog();
+      updateQualityFromPlayer();
+      updateSubtitlesLabel();
+      // Resume belongs to one film. It used to be a listener added per film
+      // and never removed if that film was abandoned before it loaded, so the
+      // next film opened started partway through.
+      if (pendingResume && pendingResume.id === currentDocId && Number.isFinite(player.duration)) {
+        player.currentTime = (pendingResume.pct / 100) * player.duration;
+      }
+      pendingResume = null;
+      // Opened without starting it: the metadata is all that was asked for.
+      if (player.paused && !playIntent) setLoading(false);
+    });
+
+    // "waiting" is the element saying playback was asked for and the data is
+    // not there yet, which is exactly when the indicator should show. It is
+    // never raised for a film that is merely open and paused.
+    player.addEventListener('waiting', () => { if (playbackActive && !usingYouTube) setLoading(true); });
+    for (const type of ['playing', 'canplay']) {
+      player.addEventListener(type, () => setLoading(false));
+    }
 
     // An adaptive stream changes resolution mid-playback — Bunny entries start
     // on a low rendition and step up once the bandwidth estimate settles. A
@@ -2420,46 +3000,55 @@ independent field reporting documentary</textarea></div></div>
     }
 
     function hideAllViews() {
-      if (currentDocId && media.duration && !media.paused) {
+      if (currentView === 'main') mainScrollY = window.scrollY;
+      if (currentDocId && media.duration && media.currentTime > 0) {
         saveProgress(currentDocId, (media.currentTime / media.duration) * 100);
-        media.pause();
       }
+      // Stop the film outright. Pausing alone left the stream attached and
+      // still buffering behind whatever page came next.
+      playbackActive = false;
+      pendingResume = null;
+      clearLoadWatchdog();
       teardownYouTube();
-      teardownHls();
+      unloadPlayer();
+      setLoading(false);
+      hidePlayerError();
       // Stop the hero (and its audio) whenever we leave the home view
       const heroVid = document.getElementById('hero-video');
       if (heroVid && !heroVid.paused) heroVid.pause();
       clearInterval(heroInterval);
       Object.values(views).forEach(v => { if (v) v.style.display = 'none'; });
-      document.getElementById('nav-links').classList.remove('open');
-      const menuButton = document.getElementById('hamburger');
-      if (menuButton) {
-        menuButton.setAttribute('aria-expanded', 'false');
-        menuButton.setAttribute('aria-label', 'Open menu');
+      setMobileNav(false);
+      document.getElementById('navbar').classList.remove('search-open');
+      const searchToggle = document.getElementById('search-toggle');
+      if (searchToggle) {
+        searchToggle.setAttribute('aria-expanded', 'false');
+        searchToggle.setAttribute('aria-label', 'Search films');
       }
       searchInput.value = '';
       closeSearch();
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      
+
       // Update nav active states
       document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
     }
 
-    function showView(viewName) {
+    // Returns false when the view could not be shown (it needs an account).
+    function showView(viewName, opts = {}) {
+      if (!views[viewName]) viewName = 'main';
       if (viewName === 'admin' && !window.platformIsAdmin) {
         if (window.openAuthModal) window.openAuthModal('Sign in with the verified owner account to open the administrator workspace.');
-        return;
+        return false;
       }
       if (viewName === 'profile' && !window.platformUser) {
-        if (window.openAuthModal) window.openAuthModal('Sign in to view your profile.');
-        return;
+        if (window.openAuthModal) window.openAuthModal('Sign in to see the films you have started.');
+        return false;
       }
       hideAllViews();
-      if (views[viewName]) {
-        views[viewName].style.display = 'block';
-        views[viewName].classList.add('view-transition');
-        views[viewName].setAttribute('tabindex', '-1');
-      }
+      currentView = viewName;
+      currentDocId = null;
+      views[viewName].style.display = 'block';
+      views[viewName].classList.add('view-transition');
+      views[viewName].setAttribute('tabindex', '-1');
       if (document.getElementById(`nav-${viewName}`)) {
         document.getElementById(`nav-${viewName}`).classList.add('active');
       }
@@ -2467,8 +3056,10 @@ independent field reporting documentary</textarea></div></div>
         renderRows();
         // Resume the hero where it left off
         const heroVid = document.getElementById('hero-video');
-        if (heroVid && heroMotionAllowed) heroVid.play().catch(() => {});
-        if (heroMotionAllowed) resetHeroTimer();
+        if (activeGenre === 'All') {
+          if (heroVid && heroMotionAllowed) heroVid.play().catch(() => {});
+          if (heroMotionAllowed) resetHeroTimer();
+        }
       }
       if (viewName === 'profile') renderWatchlist();
       const titles = {
@@ -2477,58 +3068,81 @@ independent field reporting documentary</textarea></div></div>
         admin: 'Administrator workspace — UNDRGRND Docs',
         about: 'About — UNDRGRND Docs',
         legal: 'Legal & Policies — UNDRGRND Docs',
-        profile: 'Your Watchlist — UNDRGRND Docs',
+        profile: 'Continue watching — UNDRGRND Docs',
       };
-      if (titles[viewName]) document.title = titles[viewName];
-      if (viewName !== 'detail') history.replaceState(null, '', viewName === 'main' ? '#browse' : `#${viewName}`);
-      views[viewName]?.focus({ preventScroll: true });
+      document.title = titles[viewName];
+      recordRoute(viewName, null, opts.history);
+      // Going back to browsing means back to the row the viewer was on, not
+      // to the top of the page with the hero playing again. A click on Browse
+      // or the logo is a fresh start and does go to the top.
+      window.scrollTo({ top: viewName === 'main' && opts.restoreScroll ? mainScrollY : 0, behavior: 'instant' });
+      views[viewName].focus({ preventScroll: true });
+      return true;
     }
 
-    // Backwards compatibility for old onclicks
-    function showMainView() { showView('main'); }
+    // The Back control in the watch view. Where the viewer came from another
+    // page of the site, it is the browser's own Back, so the two never fall
+    // out of step; opened from a link, there is nothing behind it but the
+    // browse page.
+    function showMainView() {
+      if (historyDepth > 0) history.back();
+      else showView('main', { history: 'replace', restoreScroll: true });
+    }
 
-    function openDetail(doc) {
+    // Returns false when the film did not open (it needs an account first).
+    function openDetail(doc, opts = {}) {
       if (doc.comingSoon) {
         const message = `${doc.title} by ${doc.creator} is listed and its master is being prepared for streaming.`;
         if (window.platformToast) window.platformToast(message);
         else window.alert(message);
-        return;
+        return false;
       }
-      if (window.checkPlatformAuthForPlayback && !window.checkPlatformAuthForPlayback(doc)) return;
+      if (window.checkPlatformAuthForPlayback && !window.checkPlatformAuthForPlayback(doc)) return false;
+      const autoplay = opts.autoplay !== false;
+      playIntent = autoplay;
       hideAllViews();
+      currentView = 'detail';
       currentDocId = doc.id;
       views.detail.style.display = 'block';
       views.detail.classList.add('view-transition');
 
       document.getElementById('detail-title').textContent = doc.title;
+      document.getElementById('detail-role').textContent = doc.role || 'Directed by';
       document.getElementById('detail-creator').textContent = doc.creator;
       document.getElementById('detail-desc').textContent = doc.desc;
       document.getElementById('detail-year').textContent = doc.year;
-      document.getElementById('detail-runtime').textContent = doc.runtime;
+      document.getElementById('detail-runtime').textContent = runtimeOf(doc);
       document.getElementById('detail-genre').textContent = doc.genre;
+      // No licence line at all for a film whose status is not certain. This
+      // row used to read "Public Domain" for every film, including the ones
+      // that are not.
+      document.getElementById('detail-license').textContent = doc.license || '';
+      document.getElementById('detail-license-row').hidden = !doc.license;
       document.title = `${doc.title} — UNDRGRND Docs`;
-      history.replaceState(null, '', `#watch-${encodeURIComponent(doc.id)}`);
+      recordRoute('detail', doc.id, opts.history);
+      window.scrollTo({ top: 0, behavior: 'instant' });
 
       hidePlayerError();
       renderSourceCredit(doc);
 
-      // Same-genre films first, never the film itself
+      // Same-genre films first, nearest in year first; never the film itself.
+      const year = Number(doc.year);
       const alike = docs
         .filter(d => d.id !== doc.id)
-        .sort((a, b) => (b.genre === doc.genre) - (a.genre === doc.genre));
+        .sort((a, b) => (b.genre === doc.genre) - (a.genre === doc.genre)
+          || Math.abs(Number(a.year) - year) - Math.abs(Number(b.year) - year));
       document.getElementById('more-like-this').innerHTML =
-        alike.slice(0, 5).map(createCard).join('');
+        alike.slice(0, 6).map(createCard).join('');
 
-      const resumeAt = () => {
-        const p = getProgress(doc.id);
-        return (p > 0 && p < 95) ? p : 0;
-      };
+      const saved = getProgress(doc.id);
+      const resumePct = (saved > 0 && saved < 95) ? saved : 0;
 
       if (doc.youtubeId) {
-        openYouTubeSource(doc, resumeAt());
+        openYouTubeSource(doc, resumePct);
       } else {
-        openFileSource(doc, resumeAt());
+        openFileSource(doc, resumePct, autoplay);
       }
+      return true;
     }
 
     // Quality was hardcoded to "HD" for every entry, which is wrong for most of
@@ -2552,86 +3166,91 @@ independent field reporting documentary</textarea></div></div>
       if (el) el.textContent = labelForHeight(player.videoHeight);
     }
 
+    // No film here carries captions yet. Until one does, the row and the
+    // button would only ever say "None" and do nothing, so both stay hidden.
     function updateSubtitlesLabel() {
-      const el = document.getElementById('detail-subtitles');
-      if (!el) return;
       const real = [...player.textTracks].filter(t => t.kind === 'captions' || t.kind === 'subtitles');
-      el.textContent = real.length ? real.map(t => t.label || 'Unknown').join(', ') : 'None';
+      document.getElementById('detail-subtitles').textContent = real.map(t => t.label || t.language || 'Available').join(', ');
+      document.getElementById('detail-subtitles-row').hidden = !real.length;
+      ccBtn.hidden = !real.length;
     }
 
-    async function openFileSource(doc, resumePct) {
+    async function openFileSource(doc, resumePct, autoplay = true) {
       teardownYouTube();
-      teardownHls();
+      unloadPlayer();
       usingYouTube = false;
       media = htmlMedia;
       player.hidden = false;
-
-      const source = document.getElementById('main-source');
+      playbackActive = true;
+      pendingResume = resumePct ? { id: doc.id, pct: resumePct } : null;
+      lastSavedAt = -1;
+      const attempt = ++playAttempt;
+      // The film's own frame, so the player is never a black box while the
+      // first bytes arrive.
+      player.poster = doc.poster || '';
 
       document.getElementById('detail-quality').textContent = '—';
       updateSubtitlesLabel();
-      player.addEventListener('loadedmetadata', updateQualityFromPlayer, { once: true });
+      updatePlayIcon();
+      setLoading(autoplay);
+      // Only a load the viewer is waiting on gets a deadline. A film that is
+      // merely open may not fetch anything until play is pressed (a phone on
+      // mobile data will not), and that is not a failure.
+      if (autoplay) armLoadWatchdog();
 
-      if (resumePct) {
-        player.addEventListener('loadedmetadata', function resumeOnce() {
-          player.currentTime = (resumePct / 100) * player.duration;
-          player.removeEventListener('loadedmetadata', resumeOnce);
-        });
-      }
-
+      const url = playbackUrl(doc);
       // A rejected play() is usually just the browser's autoplay policy — the
       // poster frame and controls are still there, so that is not an error.
-      // A dead source is, and it must not fail silently: an unreachable archive
-      // item otherwise leaves a motionless first frame and no explanation.
-      const start = () => player.play().catch(() => {});
+      const start = () => {
+        if (!autoplay) return;
+        player.play().catch(() => {
+          if (attempt !== playAttempt) return; // superseded by a newer load
+          playIntent = false;
+          setLoading(false);
+          clearLoadWatchdog();
+        });
+      };
 
-      if (isHlsUrl(doc.video) && !nativeHls()) {
-        // hls.js owns the element's buffer through MSE, so the <source> child
-        // has to be empty: an .m3u8 left in it makes Chrome fire its own error
-        // event for a container it cannot decode, over a stream that is fine.
-        source.removeAttribute('src');
-        player.removeAttribute('src');
-        player.load();
-
+      if (isHlsUrl(url) && !preferNativeHls()) {
         const openedFor = currentDocId;
         await loadHlsLib();
         // The library load is a network round trip, and a viewer can back out
         // or pick another film inside it. Without this guard the continuation
         // attaches a stale stream over whatever they chose instead.
-        if (currentDocId !== openedFor) return;
-        if (!window.Hls || !window.Hls.isSupported()) { showPlayerError(); return; }
-        loadHlsSource(doc.video, start);
-        return;
+        if (!playbackActive || currentDocId !== openedFor || attempt !== playAttempt) return;
+        if (window.Hls && window.Hls.isSupported()) {
+          loadHlsSource(url, start);
+          return;
+        }
+        // No hls.js (the CDN is blocked, say): the built-in player is still
+        // worth a try before giving up on this copy.
+        if (!nativeHls()) { handlePlaybackFailure(); return; }
       }
 
-      // Belt and braces against the blob: src described in teardownHls - this
-      // branch must always resolve through the <source> child, whatever the
-      // element was doing before.
-      player.removeAttribute('src');
-      source.src = doc.video;
-      source.type = isHlsUrl(doc.video) ? 'application/vnd.apple.mpegurl' : 'video/mp4';
-      player.load();
+      setPlayerSource(url);
       start();
     }
 
     async function openYouTubeSource(doc, resumePct) {
       usingYouTube = true;
       media = ytMedia;
+      playbackActive = true;
+      pendingResume = null;
+      lastSavedAt = -1;
+      playAttempt += 1;
+      clearLoadWatchdog();
 
-      // Park the file player so it cannot keep playing underneath. An attached
-      // hls.js keeps refilling the buffer on its own, so it has to go first —
-      // clearing src alone would leave it streaming behind the embed.
-      teardownHls();
-      player.pause();
-      player.removeAttribute('src');
-      document.getElementById('main-source').src = '';
-      player.load();
+      // Park the file player so it cannot keep playing underneath.
+      unloadPlayer();
+      setLoading(false);
       player.hidden = true;
 
       document.getElementById('yt-player').hidden = false;
       document.getElementById('yt-click-shield').hidden = false;
 
+      const openedFor = currentDocId;
       await loadYouTubeApi();
+      if (!playbackActive || currentDocId !== openedFor) return;
       if (!window.YT || !window.YT.Player) { showPlayerError(); return; }
 
       const start = resumePct ? Math.floor((resumePct / 100) * (doc.durationSec || 0)) : 0;
@@ -2663,7 +3282,7 @@ independent field reporting documentary</textarea></div></div>
             onReady: (e) => { e.target.playVideo(); startYtPolling(); updateVolumeIcon(); },
             onStateChange: () => { updatePlayIcon(); updateProgress(); },
             // 2 invalid id, 5 html5 error, 100 gone, 101/150 embedding disabled
-            onError: (e) => { console.warn('yt embed error', e.data, 'for', doc.youtubeId); showPlayerError(); }
+            onError: () => { if (playbackActive && usingYouTube) showPlayerError(); }
           }
         });
       }
@@ -2677,27 +3296,32 @@ independent field reporting documentary</textarea></div></div>
       document.getElementById('yt-click-shield').hidden = true;
     }
 
-    // Credit the channel and link back to the original, for entries we do not host.
+    // Credit the copy this film came from and link back to it.
     function renderSourceCredit(doc) {
       const el = document.getElementById('source-credit');
       if (!el) return;
-      if (!doc.sourceChannel) { el.hidden = true; el.textContent = ''; return; }
+      const source = sourceOf(doc);
+      if (!source) { el.hidden = true; el.textContent = ''; return; }
       el.hidden = false;
-      // textContent for the channel name so a title cannot inject markup.
+      // textContent for the name so a title cannot inject markup.
       el.innerHTML = 'Sourced from <strong></strong>. '
-        + (doc.sourceUrl
-            ? `<a href="${encodeURI(doc.sourceUrl)}" target="_blank" rel="noopener noreferrer">Watch the original</a>`
+        + (source.url
+            ? `<a href="${encodeURI(source.url)}" target="_blank" rel="noopener noreferrer">Open the original</a>`
             : '');
-      el.querySelector('strong').textContent = doc.sourceChannel;
+      el.querySelector('strong').textContent = source.name;
     }
 
     function showPlayerError() {
+      clearLoadWatchdog();
+      setLoading(false);
       document.getElementById('player-error').hidden = false;
-      // A dead stream shouldn't dead-end: link the original upload when known.
+      videoContainer.classList.add('has-error');
+      // A dead stream shouldn't dead-end: link the original copy when known.
       const link = document.getElementById('player-error-source');
       const doc = docs.find(d => d.id === currentDocId);
-      if (doc && doc.sourceUrl) {
-        link.href = doc.sourceUrl;
+      const source = doc && sourceOf(doc);
+      if (source && source.url) {
+        link.href = source.url;
         link.hidden = false;
       } else {
         link.hidden = true;
@@ -2706,21 +3330,30 @@ independent field reporting documentary</textarea></div></div>
 
     function hidePlayerError() {
       document.getElementById('player-error').hidden = true;
+      document.getElementById('video-container').classList.remove('has-error');
     }
 
+    // Start again from the first copy: a retry is the viewer saying the
+    // outage may be over.
     function retryPlayback() {
       const doc = docs.find(d => d.id === currentDocId);
-      if (doc) openDetail(doc);
+      if (!doc) return;
+      doc.usingFallback = false;
+      doc.triedYtFallback = false;
+      if (doc.youtubeId && doc.video) delete doc.youtubeId;
+      hidePlayerError();
+      const saved = getProgress(doc.id);
+      openFileSource(doc, (saved > 0 && saved < 95) ? saved : 0, true);
     }
 
-    // ─── Profile Watchlist Logic ───
+    // ─── Continue watching (the profile view) ───
     function renderWatchlist() {
       const grid = document.getElementById('watchlist-grid');
-      const savedDocs = docs.filter(d => getProgress(d.id) > 0);
-      
+      const savedDocs = docs.filter(inProgress);
+
       if (savedDocs.length === 0) {
-        grid.innerHTML = '<div class="empty-state">Nothing here yet — anything you start watching resumes from this page.<br><br>' +
-          '<button class="btn btn-primary" onclick="showView(\'main\')">Browse the catalog</button></div>';
+        grid.innerHTML = '<div class="empty-state"><p>Nothing started yet. A film you leave partway through will be waiting here.</p>' +
+          '<button class="btn btn-primary" type="button" onclick="showView(\'main\')">Browse the catalog</button></div>';
         return;
       }
       grid.innerHTML = savedDocs.map(createCard).join('');
@@ -2747,16 +3380,22 @@ independent field reporting documentary</textarea></div></div>
     };
 
     function togglePlay() {
-      media.paused ? media.play() : media.pause();
+      if (!media.paused) { playIntent = false; media.pause(); return; }
+      playIntent = true;
+      // Pressing play on a film that has not fetched anything yet starts the
+      // clock on it, the same as opening it to play.
+      if (!usingYouTube && playbackActive && player.readyState < 1) { setLoading(true); armLoadWatchdog(); }
+      media.play();
     }
 
     function updatePlayIcon() {
       playIconSvg.innerHTML = media.paused ? icons.play : icons.pause;
+      playPauseBtn.setAttribute('aria-label', media.paused ? 'Play' : 'Pause');
       videoContainer.classList.toggle('paused', media.paused);
     }
 
     function formatTime(s) {
-      if (isNaN(s)) return '0:00';
+      if (!Number.isFinite(s)) return '0:00';
       const h = Math.floor(s / 3600);
       const m = Math.floor((s % 3600) / 60);
       const sec = Math.floor(s % 60);
@@ -2764,22 +3403,30 @@ independent field reporting documentary</textarea></div></div>
       return `${m}:${sec < 10 ? '0' : ''}${sec}`;
     }
 
+    let lastSavedAt = -1;
     function updateProgress() {
       if (!media.duration) return;
       const pct = (media.currentTime / media.duration) * 100;
       progressFilled.style.width = `${pct}%`;
+      progressBar.setAttribute('aria-valuenow', String(Math.round(pct)));
+      progressBar.setAttribute('aria-valuetext', `${formatTime(media.currentTime)} of ${formatTime(media.duration)}`);
       timeDisplay.textContent = `${formatTime(media.currentTime)} / ${formatTime(media.duration)}`;
 
-      // Auto-save progress every 5 seconds
-      if (currentDocId && Math.floor(media.currentTime) % 5 === 0) {
+      // Save every five seconds of playback, once per mark rather than on
+      // every tick that lands inside it.
+      const mark = Math.floor(media.currentTime / 5);
+      if (currentDocId && playbackActive && mark > 0 && mark !== lastSavedAt) {
+        lastSavedAt = mark;
         saveProgress(currentDocId, pct);
       }
     }
 
-    function scrub(e) {
+    function scrubTo(clientX) {
+      if (!media.duration) return;
       const rect = progressBar.getBoundingClientRect();
-      const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const pct = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
       media.currentTime = pct * media.duration;
+      updateProgress();
     }
 
     function toggleMute() {
@@ -2792,12 +3439,18 @@ independent field reporting documentary</textarea></div></div>
       volumeSlider.value = media.muted ? 0 : media.volume;
     }
 
+    // An iPhone cannot put an arbitrary element fullscreen, only the <video>
+    // itself, through its own prefixed call. Without that last branch the
+    // button did nothing at all there.
     function toggleFullscreen() {
-      if (!document.fullscreenElement) {
-        videoContainer.requestFullscreen().catch(() => {});
-      } else {
-        document.exitFullscreen();
+      const active = document.fullscreenElement || document.webkitFullscreenElement;
+      if (active) {
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        return;
       }
+      if (videoContainer.requestFullscreen) videoContainer.requestFullscreen().catch(() => {});
+      else if (videoContainer.webkitRequestFullscreen) videoContainer.webkitRequestFullscreen();
+      else if (!usingYouTube && player.webkitEnterFullscreen) player.webkitEnterFullscreen();
     }
 
     function toggleCC() {
@@ -2805,22 +3458,61 @@ independent field reporting documentary</textarea></div></div>
       if (tracks.length > 0) {
         tracks[0].mode = tracks[0].mode === 'showing' ? 'hidden' : 'showing';
         ccBtn.style.color = tracks[0].mode === 'showing' ? 'var(--accent)' : '';
+        ccBtn.setAttribute('aria-pressed', String(tracks[0].mode === 'showing'));
       }
     }
 
+    // ─── Touch ───
+    // There is no hover on a phone, so the controls used to show only while
+    // the film was paused, and the first tap on a playing film paused it.
+    // A tap now brings the controls up for a few seconds; a second tap while
+    // they are up is the one that plays or pauses.
+    let controlsTimer = null;
+    function showControls() {
+      videoContainer.classList.add('controls-visible');
+      clearTimeout(controlsTimer);
+      controlsTimer = setTimeout(() => videoContainer.classList.remove('controls-visible'), 3500);
+    }
+
+    // "click" does not say what made it in every browser; pointerdown does.
+    let lastPointerType = 'mouse';
+    videoContainer.addEventListener('pointerdown', (e) => { lastPointerType = e.pointerType || 'mouse'; }, true);
+    videoContainer.addEventListener('keydown', () => { lastPointerType = 'mouse'; }, true);
+
+    function onSurfaceActivate() {
+      const touch = lastPointerType === 'touch' || lastPointerType === 'pen';
+      if (touch && !media.paused && !videoContainer.classList.contains('controls-visible')) {
+        showControls();
+        return;
+      }
+      togglePlay();
+      if (touch) showControls();
+    }
+
     // Player event listeners
-    playPauseBtn.addEventListener('click', togglePlay);
-    player.addEventListener('click', togglePlay);
+    playPauseBtn.addEventListener('click', () => { togglePlay(); showControls(); });
+    player.addEventListener('click', onSurfaceActivate);
+    document.getElementById('yt-click-shield').addEventListener('click', onSurfaceActivate);
+    document.getElementById('big-play').addEventListener('click', onSurfaceActivate);
     player.addEventListener('play', updatePlayIcon);
     player.addEventListener('pause', updatePlayIcon);
     player.addEventListener('timeupdate', updateProgress);
     player.addEventListener('volumechange', updateVolumeIcon);
 
-    let scrubbing = false;
-    progressBar.addEventListener('click', scrub);
-    progressBar.addEventListener('mousedown', (e) => { scrubbing = true; scrub(e); });
-    document.addEventListener('mousemove', (e) => { if (scrubbing) scrub(e); });
-    document.addEventListener('mouseup', () => { scrubbing = false; });
+    // Pointer events with capture, so a finger can drag the bar as well as a
+    // mouse can, and the drag keeps tracking outside the thin bar itself.
+    progressBar.addEventListener('pointerdown', (e) => {
+      progressBar.setPointerCapture(e.pointerId);
+      progressBar.classList.add('scrubbing');
+      scrubTo(e.clientX);
+      showControls();
+    });
+    progressBar.addEventListener('pointermove', (e) => {
+      if (progressBar.hasPointerCapture(e.pointerId)) { scrubTo(e.clientX); showControls(); }
+    });
+    for (const type of ['pointerup', 'pointercancel']) {
+      progressBar.addEventListener(type, () => progressBar.classList.remove('scrubbing'));
+    }
 
     muteBtn.addEventListener('click', toggleMute);
     volumeSlider.addEventListener('input', (e) => {
@@ -2832,17 +3524,22 @@ independent field reporting documentary</textarea></div></div>
 
     // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
+      const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName);
       // "/" focuses search from the browse view
-      if (e.key === '/' && views.detail.style.display !== 'block' && e.target.tagName !== 'INPUT') {
+      if (e.key === '/' && currentView !== 'detail' && !typing) {
         const search = document.querySelector('.search-input');
         if (search && search.offsetParent) { e.preventDefault(); search.focus(); }
         return;
       }
-      if (views.detail.style.display !== 'block') return;
-      if (e.target.tagName === 'INPUT') return;
+      if (currentView !== 'detail') return;
+      if (typing) return;
+      // A dialog over the film owns the keyboard while it is open.
+      if (document.querySelector('.modal-scrim[data-open="true"]')) return;
 
       switch (e.key.toLowerCase()) {
         case ' ':
+          // Space on a focused button is that button's own activation.
+          if (e.target.closest && e.target.closest('button, a, [role="button"]')) return;
           e.preventDefault();
           togglePlay();
           break;
@@ -2856,12 +3553,13 @@ independent field reporting documentary</textarea></div></div>
           toggleCC();
           break;
         case 'arrowleft':
-          player.currentTime = Math.max(0, player.currentTime - 10);
+          media.currentTime = Math.max(0, media.currentTime - 10);
           break;
         case 'arrowright':
-          player.currentTime = Math.min(player.duration, player.currentTime + 10);
+          media.currentTime = Math.min(media.duration || 0, media.currentTime + 10);
           break;
         case 'escape':
+          if (document.fullscreenElement || document.webkitFullscreenElement) return;
           showMainView();
           break;
       }
@@ -2871,159 +3569,27 @@ independent field reporting documentary</textarea></div></div>
     player.addEventListener('dblclick', toggleFullscreen);
 
     // Save progress on page unload
-    window.addEventListener('beforeunload', () => {
-      if (currentDocId && player.duration) {
-        saveProgress(currentDocId, (player.currentTime / player.duration) * 100);
+    window.addEventListener('pagehide', () => {
+      if (currentDocId && media.duration && media.currentTime > 0) {
+        saveProgress(currentDocId, (media.currentTime / media.duration) * 100);
       }
     });
 
-    // ─── Analytics Math Logic ───
-    function switchCreatorTab(tabId) {
-      document.querySelectorAll('.creator-tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-      
-      const tabs = document.querySelectorAll('.creator-tab');
-      const activeTab = Array.from(tabs).find(t => t.getAttribute('onclick').includes(tabId));
-      if (activeTab) activeTab.classList.add('active');
-      
-      document.getElementById('tab-' + tabId).classList.add('active');
-      
-      if (tabId === 'analytics') calculateAnalytics();
-    }
-
-    // Chart.js is roughly 200KB and is used by exactly one panel, the creator
-    // analytics tab. It used to load from a CDN on every visit, for every
-    // viewer, most of whom never open the dashboard. Fetched on first use now.
-    let _chartJsPromise = null;
-    function loadChartJs() {
-      if (window.Chart) return Promise.resolve();
-      if (_chartJsPromise) return _chartJsPromise;
-      _chartJsPromise = new Promise((resolve, reject) => {
-        const el = document.createElement('script');
-        el.src = 'https://cdn.jsdelivr.net/npm/chart.js';
-        el.onload = resolve;
-        el.onerror = () => { _chartJsPromise = null; reject(new Error('chart.js failed to load')); };
-        document.head.appendChild(el);
-      });
-      return _chartJsPromise;
-    }
-
-    async function calculateAnalytics() {
-      // Every input below is invented. The formula is the real revenue-share
-      // model, but no subscriber count, watch time or view total here comes
-      // from anything measured. The panel says so above the numbers.
-      const totalSubscribers = 25000;
-      const subPrice = 5.00;
-      const grossRevenue = totalSubscribers * subPrice; // $125,000
-      const creatorPool = grossRevenue * 0.75; // 75% goes to creators: $93,750
-      
-      // Simulate platform total watch time (e.g. 2,000,000 minutes)
-      const platformTotalWatchTime = 2000000;
-
-      // Placeholder creator figures.
-      const creatorWatchTime = 12450;
-      const creatorViews = 8420;
-      
-      // The exact share formula:
-      const sharePercentage = creatorWatchTime / platformTotalWatchTime;
-      const exactPayout = creatorPool * sharePercentage;
-
-      // Update UI
-      document.getElementById('stat-payout').textContent = '$' + exactPayout.toFixed(2);
-      document.getElementById('stat-watchtime').textContent = creatorWatchTime.toLocaleString();
-      document.getElementById('stat-views').textContent = creatorViews.toLocaleString();
-
-      // Show math breakdown
-      const breakdownEl = document.getElementById('math-breakdown');
-      breakdownEl.innerHTML = `
-        <strong>Platform Subscribers:</strong> ${totalSubscribers.toLocaleString()}<br>
-        <strong>Sub Price:</strong> $${subPrice.toFixed(2)}/mo<br>
-        <strong>Gross Revenue:</strong> $${grossRevenue.toLocaleString()}<br>
-        <strong>Creator Pool (75%):</strong> $${creatorPool.toLocaleString()}<br><br>
-        
-        <strong>Platform Total Watch Time:</strong> ${platformTotalWatchTime.toLocaleString()} mins<br>
-        <strong>Your Watch Time:</strong> ${creatorWatchTime.toLocaleString()} mins<br>
-        <strong>Your Share of Pool:</strong> ${(sharePercentage * 100).toFixed(3)}%<br><br>
-        
-        <strong>Payout Calculation:</strong><br>
-        $${creatorPool.toLocaleString()} * ${(sharePercentage * 100).toFixed(3)}% = <strong>$${exactPayout.toFixed(2)}</strong>
-      `;
-
-      // Render Chart
-      try { await loadChartJs(); } catch (e) { return; }  // numbers above still render
-      if (window.revenueChartInstance) {
-        window.revenueChartInstance.destroy();
-      }
-      const ctx = document.getElementById('revenueChart').getContext('2d');
-      
-      // Generate some dummy trend data ending at exactPayout
-      const dataPoints = [];
-      let currentVal = exactPayout * 0.4; // Start at 40%
-      for (let i = 1; i <= 30; i++) {
-        dataPoints.push(currentVal);
-        currentVal += (exactPayout - currentVal) / (30 - i + 1) + (Math.random() * (exactPayout * 0.05) - (exactPayout * 0.025));
-      }
-      dataPoints[29] = exactPayout;
-
-      const labels = Array.from({length: 30}, (_, i) => `Day ${i+1}`);
-
-      window.revenueChartInstance = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: labels,
-          datasets: [{
-            label: 'Estimated Revenue ($)',
-            data: dataPoints,
-            borderColor: '#e5a00d',
-            backgroundColor: 'rgba(229, 160, 13, 0.1)',
-            borderWidth: 3,
-            fill: true,
-            tension: 0.4,
-            pointRadius: 0,
-            pointHoverRadius: 6
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              mode: 'index',
-              intersect: false,
-              backgroundColor: 'rgba(10, 10, 10, 0.9)',
-              titleColor: '#888',
-              bodyColor: '#e5a00d',
-              borderColor: '#333',
-              borderWidth: 1,
-              callbacks: {
-                label: function(context) {
-                  return '$' + context.parsed.y.toFixed(2);
-                }
-              }
-            }
-          },
-          scales: {
-            x: {
-              grid: { display: false, drawBorder: false },
-              ticks: { color: '#555', maxTicksLimit: 6 }
-            },
-            y: {
-              grid: { color: '#222', drawBorder: false },
-              ticks: {
-                color: '#555',
-                callback: function(value) { return '$' + value; }
-              }
-            }
-          },
-          interaction: { mode: 'nearest', axis: 'x', intersect: false }
-        }
-      });
-    }
-
-    // Previously called unconditionally here, so every visitor computed and
-    // drew a dashboard chart they were not looking at. showView('creator')
-    // triggers it instead.
+    // ─── First view ───
+    // Runs once the document is parsed, by which point the account module at
+    // the bottom of the page has defined the sign-in gate. A film link waits
+    // for the first word from the sign-in service before it opens, so a
+    // signed-in viewer following a link is not shown the sign-in dialog.
+    document.addEventListener('DOMContentLoaded', () => {
+      const route = parseRoute(window.location.hash);
+      history.replaceState({ view: 'main', id: null, depth: 0 }, '', window.location.href);
+      if (route.view === 'main') return;
+      const needsAccount = !(route.view === 'creator' || route.view === 'about' || route.view === 'legal');
+      const settle = needsAccount
+        ? Promise.race([Promise.resolve(window.platformAuthReady), new Promise(r => setTimeout(r, 4000))])
+        : Promise.resolve();
+      settle.then(() => applyRoute(route, 'replace'));
+    });
 
     // PWA Service Worker
     if ('serviceWorker' in navigator) {
