@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Catalog health check for undrgrnd-docs.
 //
-// Every source in this catalog is a public-domain film hosted by someone else,
-// which means entries rot without warning: seven of nineteen broke within a
+// Nearly every film in this catalog is hosted by someone else, which means
+// entries rot without warning: seven of nineteen broke within a
 // fortnight. An HTTP 200 is not enough to prove a film plays, so this checks
 // the three things that actually broke in practice:
 //
@@ -62,22 +62,31 @@ async function fetchWithRetry(url, opts = {}, tries = 3) {
 // ── Parse the catalog out of the single-file app ────────────────────────────
 async function readCatalog() {
   const html = await readFile(CATALOG_FILE, 'utf8');
-  const entries = [];
 
-  // Entries carry either `video` (an mp4 we stream) or `youtubeId` (an embed).
-  const re = /id:\s*(\d+),\s*title:\s*'((?:[^'\\]|\\.)*)'[\s\S]*?(?:video:\s*'([^']+)'|youtubeId:\s*'([^']+)')[\s\S]*?runtime:\s*'([^']+)'/g;
-  let m;
-  while ((m = re.exec(html)) !== null) {
-    entries.push({
-      id: Number(m[1]),
-      title: m[2].replace(/\\'/g, "'"),
-      url: m[3] || null,
-      youtubeId: m[4] || null,
-      runtime: m[5],
-      comingSoon: /comingSoon:\s*true/.test(m[0]),
-    });
-  }
-  if (!entries.length) throw new Error('no catalog entries found in index.html');
+  // The catalog is a plain array literal in the page's own script, so evaluate
+  // it instead of pattern-matching it. The regex this replaced needed every
+  // entry to carry a quoted `runtime`; once runtimes were derived from
+  // `durationSec` it would have matched nothing and the check would have died.
+  const start = html.indexOf('const docs = [');
+  const end = html.indexOf('];', start);
+  if (start === -1 || end === -1) throw new Error(`no catalog array found in ${CATALOG_FILE}`);
+  const docs = new Function(`${html.slice(start, end + 2)}; return docs;`)();
+
+  const minutesOf = (d) => {
+    if (d.durationSec) return d.durationSec / 60;
+    const m = String(d.runtime || '').match(/(?:(\d+)h\s*)?(\d+)m/);
+    return m ? (Number(m[1] || 0) * 60) + Number(m[2]) : null;
+  };
+  const entries = docs.map((d) => ({
+    id: d.id,
+    title: d.title,
+    url: d.video || null,
+    fallbackUrl: d.fallbackVideo || null,
+    youtubeId: d.youtubeId || null,
+    minutes: minutesOf(d),
+    comingSoon: d.comingSoon === true,
+  }));
+  if (!entries.length) throw new Error(`no catalog entries found in ${CATALOG_FILE}`);
   return entries;
 }
 
@@ -308,6 +317,27 @@ function fileInfo(files, url) {
   return files.find((x) => x.name === name) || null;
 }
 
+// ── The second copy ────────────────────────────────────────────────────────
+// A film that moved hosts keeps its old URL as `fallbackVideo`, and the player
+// swaps to it when the first host fails. Nothing used to look at those copies,
+// so one could vanish and the safety net would be gone without anyone knowing.
+// A missing fallback is a warning, never "broken": the film itself still plays.
+async function checkFallback(url) {
+  const identifier = archiveIdOf(url);
+  if (identifier) {
+    const item = await checkItemAlive(identifier);
+    if (item.verdict === 'dead') return `fallback copy is gone - archive item "${identifier}" no longer exists`;
+    if (item.verdict === 'unknown') return null; // an archive.org blip is not a verdict
+    return fileInfo(item.files, url) ? null : 'fallback copy is gone - the file is no longer in its archive item';
+  }
+  try {
+    const { status } = await readRange(url, 0, 15);
+    return status === 200 || status === 206 ? null : `fallback copy answered HTTP ${status}`;
+  } catch {
+    return null; // an unreachable host is transient, the same as for the primary
+  }
+}
+
 // ── Suggest replacements for a dead entry ──────────────────────────────────
 async function suggest(title) {
   const q = `mediatype:movies AND title:"${title.replace(/"/g, '')}"`;
@@ -352,6 +382,11 @@ for (const doc of catalog) {
     console.log(`${c.cyan}COMING SOON${c.reset}`);
     deferred += 1;
     continue;
+  }
+
+  if (doc.fallbackUrl) {
+    const gone = await checkFallback(doc.fallbackUrl);
+    if (gone) notes.push(gone);
   }
 
   if (doc.youtubeId) {
@@ -446,14 +481,10 @@ for (const doc of catalog) {
         }
         if (files) {
           const info = fileInfo(files, doc.url);
-          if (info?.length) {
+          if (info?.length && doc.minutes !== null) {
             const mins = Math.round(Number(info.length) / 60);
-            const claimed = doc.runtime.match(/(?:(\d+)h\s*)?(\d+)m/);
-            if (claimed) {
-              const want = (Number(claimed[1] || 0) * 60) + Number(claimed[2]);
-              if (Math.abs(want - mins) > 3) {
-                notes.push(`runtime says ${doc.runtime} but file is ${mins}m`);
-              }
+            if (Math.abs(doc.minutes - mins) > 3) {
+              notes.push(`catalog says ${Math.round(doc.minutes)}m but file is ${mins}m`);
             }
           }
         }

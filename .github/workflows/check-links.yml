@@ -20,6 +20,8 @@ on:
 permissions:
   contents: read
   issues: write
+  # For the "Keep the schedule alive" step at the end of the job.
+  actions: write
 
 env:
   ISSUE_LABEL: catalog-health
@@ -155,6 +157,19 @@ jobs:
           gh issue close "${{ steps.existing.outputs.number }}" \
             --repo "${{ github.repository }}" \
             --comment "Catalog is healthy again as of $(date -u '+%Y-%m-%d %H:%M UTC'). Closing automatically."
+
+      # GitHub switches a scheduled workflow off once a public repository has
+      # gone 60 days without a commit. That is what happened here: the last
+      # commit was 2026-09-19, the nightly check was disabled on 2026-11-19,
+      # and for nine days nothing was watching the catalog. Re-enabling an
+      # enabled workflow resets that clock, so the check now keeps itself
+      # alive however long the repository sits untouched.
+      - name: Keep the schedule alive
+        if: always() && github.event_name == 'schedule'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable check-links.yml --repo "${{ github.repository }}"
 
       - name: Fail if breakage was confirmed
         if: steps.report.outputs.state == 'broken'
