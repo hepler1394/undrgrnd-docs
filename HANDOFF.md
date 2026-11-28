@@ -1,18 +1,88 @@
-# undrgrnd-docs — state as of 2026-09-19
+# undrgrnd-docs — state as of 2026-11-28
 
 Documentary streaming. Single-file app (`index.html`), Vite build,
 Vercel with GitHub auto-deploy on push to `master`.
 
 ## Where things stand
 
-- 31 films. 12 stream from Bunny Stream, 7 self-host on Vercel Blob, the
-  other 12 stream from archive.org.
+- 35 films. 12 stream from Bunny Stream, 7 self-host on Vercel Blob, the
+  other 16 stream from archive.org. The page itself never states a count:
+  the film total, year range, runtimes and "last addition" date are all
+  computed from the `docs` array (see "The catalog record" below).
 - **The Sick Mind of EDP445 (Mike Clum, 2026) is live and featured** — hero
   slot 1, Underground Exclusives front card, `comingSoon` removed. Its master
   came from Cory's Downloads with the moov atom at the end (the Nanook failure
   mode); the faststart remux lives at `D:\Dev\_h264` with the others.
 - Every poster is a frame from its own film, served from `public/assets`.
   No third-party image hosts anywhere.
+
+## What the 2026-11-28 sweep changed, and why
+
+Found by playing every film in a real browser rather than trusting HTTP 200:
+
+- **Nothing in the catalog was dead.** All 31 primaries, all 7 second copies
+  and every source link resolved. Four films were added (32 to 35).
+- **Every player control was unreachable.** The big play button was a
+  full-size invisible `<button>` stacked above the control bar, so a click on
+  the scrubber, volume or fullscreen only toggled play. Stacking order is now
+  picture, play button, loading note, control bar, error panel.
+- **Chrome was failing six Bunny films.** Chrome now answers "maybe" to
+  `canPlayType('application/vnd.apple.mpegurl')`, which moved it onto the
+  built-in HLS path, and that path dies on Bunny's single-rendition playlists
+  with `ERR_CONTENT_DECODING_FAILED` (ids 4, 5, 11, 28, 30, 31). Three of
+  those have no second copy, so they showed the error panel. Only Apple's
+  browsers take the built-in path now; everything else uses hls.js again.
+- **The hls.js path had three bugs of its own** (Firefox, and Chrome again
+  now): leaving a Bunny film made the hidden player switch to the fallback
+  copy and keep playing it behind the browse page; opening a Bunny film
+  after an mp4 raised the error panel; and the next film opened started
+  partway through. One cause: an empty `<source>` child raised an `error`
+  event every time the element was cleared, and that was read as a dead
+  stream. The `<video>` has no permanent `<source>` any more, and every
+  failure path checks `playbackActive` first.
+- **The licence row said "Public Domain" for every film**, including the
+  eight that are not (14 and 20 to 26). It is now per film and hidden when
+  the status is not certain.
+- **Addresses work.** `#watch-25`, `#about`, `#journalist` and `#legal` open
+  what they name, and the browser's Back returns to the same scroll position
+  in the catalog. Before, the hash was written and never read.
+- **The service worker no longer proxies the films.** It answered every GET,
+  cross-origin media included; it now leaves other origins and range
+  requests to the browser.
+- **The nightly check had been switched off by GitHub** on 2026-11-19 for 60
+  days without a commit (`disabled_inactivity`). The workflow now re-enables
+  itself on every scheduled run. **It still has to be switched back on once
+  by hand**: `gh workflow enable check-links.yml --repo hepler1394/undrgrnd-docs`.
+
+Still open, and Cory's call:
+
+- **Rights.** Ids 20 to 26 are copies of YouTube uploads held on Blob (TV
+  broadcasts, a court deposition, two Mike Clum films). Id 14, the 1994
+  Satanic cults tape, ends on "copyright 1994 Lenny Magill, all rights
+  reserved" despite its archive.org listing. None is labelled public domain
+  any more; whether they stay is not a code decision.
+- **Not seen on a real iPhone.** The touch controls, phone search and
+  fullscreen fallback were exercised in an emulated phone only.
+
+## The catalog record
+
+Each film is one object in `docs` in `index.html`:
+
+- `title` is the film's own title. Nine films carried invented house titles
+  ("Before the Fall" for A Trip Down Market Street, and so on) and invented
+  maker names ("Propaganda Vault"). The real ones are restored; the old house
+  titles live on in `aka` so search still finds them.
+- `creator` is checked against the film's own credits; `role` replaces
+  "Directed by" where that would be wrong.
+- `durationSec` is measured from the file. Do not type a runtime: the label
+  is derived from it, and `check-links.mjs` compares it with the file.
+- `added` is the date the film entered the catalog. "Latest additions" and
+  the "last addition" line come from it.
+- `license` only where certain. No field, no licence line on the page.
+
+To add a film: confirm the rights, load the mp4 in a browser and scrub it,
+pull a 640x360 frame into `public/assets`, add the record with today's
+`added` date. Every count on the page follows.
 
 ## Media hosting: Bunny Stream and Vercel Blob (2026-09-19)
 
@@ -27,7 +97,7 @@ Three hosts, on purpose:
   7 films, under
   `https://5vuchcm1ey9qvtdq.public.blob.vercel-storage.com/videos/`. Serves
   byte ranges (206), faststart verified at upload time.
-- **archive.org**, 12 films, hotlinked and therefore the least durable.
+- **archive.org**, 16 films, hotlinked and therefore the least durable.
 
 **Every film that moved keeps its previous URL as `fallbackVideo`.** If a
 host dies the player swaps to that copy once per film per visit rather than
@@ -44,12 +114,12 @@ Two Bunny settings that matter:
 - Token auth is off and the allowed-domains list is empty, so localhost and
   Vercel previews work with no extra configuration.
 
-**hls.js is loaded lazily** from jsDelivr, and only when the browser has no
-native HLS — Safari and iOS take the native path. It attaches through MSE,
-which sets the `<video>` element's own `src` to a `blob:` URL; `teardownHls`
-must clear that, because a `<video src>` beats its `<source>` children and a
-stale blob silently breaks every mp4 loaded afterwards, the `fallbackVideo`
-path included.
+**hls.js is loaded lazily** from jsDelivr, for every browser except Apple's
+(Safari and everything on iOS take the built-in path). It attaches through
+MSE, which sets the `<video>` element's own `src` to a `blob:` URL;
+`unloadPlayer` clears that and removes any `<source>` child, because a
+`<video src>` beats its `<source>` children and a stale blob silently breaks
+every mp4 loaded afterwards, the `fallbackVideo` path included.
 
 **Orphaned and safe to delete:** Bunny **Storage** zone `undrgrnd-docs`
 (6 films, 2.52 GB, replicated, pull zone `undrgrnddocs.b-cdn.net`). Left
@@ -75,8 +145,9 @@ on the Vercel project. `api/r2-upload-url.js` (the creator upload flow) still
 assumes R2 and is therefore unconfigured; if creator uploads ever ship, point
 that endpoint at Blob instead.
 
-The player-error panel still shows "Watch at the source" and the
-YouTube-embed auto-fallback still guards every self-hosted film. Embed
+The player-error panel links the original copy for every film (derived from
+the archive.org URL where no `sourceUrl` is set), and the YouTube-embed
+auto-fallback still guards the seven films taken from YouTube. Embed
 verdicts cannot be trusted from headless Chrome or the preview pane (both
 return YT error 150 for everything); only a normal browser tells the truth.
 
@@ -108,8 +179,7 @@ return YT error 150 for everything); only a normal browser tells the truth.
 - **archive.org storage nodes drop out.** The checker reports those as
   warnings, never broken, so a live film is never swapped out over a blip.
 - **Cards are activated by delegation** on `data-doc-id`, not inline
-  handlers. Search results bind `onmousedown`, so a synthetic `click` test
-  on them reports a false failure.
+  handlers.
 - **Card posters must never be hidden with `display: none`.** The shimmer
   state once did that while the imgs were `loading="lazy"`; a hidden img has
   no layout box, so Chrome deprioritized or skipped the fetch and cards sat
@@ -121,7 +191,6 @@ return YT error 150 for everything); only a normal browser tells the truth.
   entries flagged `freeToWatch: true` (currently only The Sick Mind of
   EDP445, per Cory 2026-08-27). For player tests on gated films, stub the
   check to `() => true` in the page rather than minting test accounts.
-- **Chart.js loads on demand**, only when the creator view opens.
 - **Headless screenshots freeze entry animations at frame 0.** The payout
   chart looks like a collapsed spike in a headless capture; its computed
   point geometry spans the full axis. Check `getDatasetMeta(0).data`
@@ -131,9 +200,8 @@ return YT error 150 for everything); only a normal browser tells the truth.
 
 ## Open, none urgent
 
-- Creator dashboard numbers are labelled sample data but still invented.
-  Real figures need uploads and subscriptions wired up.
-- The upload flow is a front-end simulation; it alerts as much on completion.
+- The creator dashboard and its invented sample figures are gone from the
+  page; the unused React scaffold under `src/` is gone from the repo.
 - YouTube 403s downloads from this IP. yt-dlp is current (2026.07.04) and
   cookies and five player clients were all refused, so YT Grabber cannot
   fetch new videos until that clears.
